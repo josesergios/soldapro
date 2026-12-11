@@ -142,13 +142,14 @@ export function costModel({ area, lengthM, material, process, diameter, wfs, dep
   const arcHours = c.arcMin ? c.arcMin / 60 : depositRate > 0 ? c.deposit / depositRate : null;
   if (!(arcHours > 0)) return null;
   const hours = arcHours / duty;
+  const gasLiters = flow > 0 ? flow * arcHours * 60 : 0;
   const parts = {
     labour: hours * rate,
     consumable: c.consumable * consumable,
-    gas: c.gasL === null ? (flow > 0 ? (flow * arcHours * 60 / 1000) * gas : 0) : (c.gasL / 1000) * gas,
+    gas: (gasLiters / 1000) * gas,
     energy: power * arcHours * energy,
   };
   const direct = parts.labour + parts.consumable + parts.gas + parts.energy;
   const price = direct * (1 + overhead / 100) * (1 + margin / 100);
-  return { ...c, arcHours, hours, hoursPerM: hours / lengthM, parts, direct, price, perM: price / lengthM, perHour: price / hours };
+  return { ...c, gasLiters, arcHours, hours, hoursPerM: hours / lengthM, parts, direct, price, perM: price / lengthM, perHour: price / hours };
 }

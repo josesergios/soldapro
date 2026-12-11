@@ -1,6 +1,6 @@
-// Welder test (ISO 9606-1), preheat (EN 1011-2 method B) and wire / gas consumption.
+// Welder test (ISO 9606-1) and preheat (EN 1011-2 method B).
 import { t, $, chips, onChips, bindNumbers, thicknessInput, numField } from '../core.js';
-import { qualRange, cet, preheat, weldArea, consumption, throat, round, WIRE_DIAMETERS } from '../calc.js';
+import { qualRange, cet, preheat, round } from '../calc.js';
 
 const range = (r) => (r[1] === null ? `≥ ${round(r[0], 1)} mm` : `${round(r[0], 1)} – ${round(r[1], 1)} mm`);
 const checks = (list) => list.map((c) => `<label class="check"><input type="checkbox"> <span>${c}</span></label>`).join('');
@@ -87,45 +87,5 @@ export function preheatView(el, db, args, rerender) {
   };
   bindNumbers(el, (name, v) => { P[name] = v; refresh(); });
   onChips($('#ph', el), (name, v) => { P[name] = name === 'mode' ? v : Number(v); rerender(); });
-  refresh();
-}
-
-// ---- Consumption -----------------------------------------------------------
-const K = { joint: 'FW', a: 5, thickness: 10, angle: 60, gap: 2, length: 1, process: '135', material: 'steel', diameter: '1.2', wfs: 6, flow: 12 };
-
-export function consume(el, db, args, rerender) {
-  const wire = ['135', '136', '138'].includes(K.process);
-  const dias = WIRE_DIAMETERS[K.process];
-  if (!dias.includes(K.diameter)) K.diameter = dias[Math.min(2, dias.length - 1)];
-  el.innerHTML = `<div id="k">
-    ${chips('process', ['111', '135', '136', '138', '141'].map((p) => [p, p]), K.process)}
-    ${chips('material', [['steel', t('Aço carbono', 'Carbon steel')], ['stainless', 'Inox'], ['alu', t('Alumínio', 'Aluminium')]], K.material)}
-    ${chips('joint', [['FW', 'FW — Ângulo'], ['BW', t('BW — Topo em V', 'BW — Single V')]], K.joint)}
-    ${K.joint === 'FW'
-      ? `${numField('a', t('Garganta a (mm)', 'Throat a (mm)'), K.a, 'min="1" max="30" step="0.5"')}<p class="muted">${t(`Regra de oficina: a = 0,5–0,7 × espessura (chapa de 10 mm → ${throat(10).min}–${throat(10).max} mm).`, `Shop rule: a = 0.5–0.7 × thickness (10 mm plate → ${throat(10).min}–${throat(10).max} mm).`)}</p>`
-      : `${numField('thickness', t('Espessura t (mm)', 'Thickness t (mm)'), K.thickness, 'min="1" max="100" step="0.5"')}
-         <h3>${t('Ângulo do chanfro', 'Bevel angle')}</h3>${chips('angle', [[45, '45°'], [60, '60°'], [70, '70°']], K.angle)}
-         ${numField('gap', t('Folga (mm)', 'Gap (mm)'), K.gap, 'min="0" max="10" step="0.5"')}`}
-    ${numField('length', t('Comprimento de solda (m)', 'Weld length (m)'), K.length, 'min="0.1" step="any"')}
-    <h3>${t('Diâmetro', 'Diameter')} (mm)</h3>${chips('diameter', dias.map((d) => [d, d]), K.diameter)}
-    ${wire ? `${numField('wfs', t('Velocidade do arame (m/min)', 'Wire feed speed (m/min)'), K.wfs, 'min="0.5" max="25" step="0.1"')}
-      ${numField('flow', t('Caudal de gás (L/min)', 'Gas flow (L/min)'), K.flow, 'min="1" max="40" step="0.5"')}` : ''}
-    <section class="card result-card" id="out" aria-live="polite"></section>
-    <p class="muted">${t('Estimativa: secção teórica sem sobre-espessura extra. Rendimento usado: 111 60% · 136 85% · 135/138 95% · 141 98%. No tubular o comprimento de fio é aproximado.', 'Estimate: theoretical section, no extra overfill. Yield used: 111 60% · 136 85% · 135/138 95% · 141 98%. Cored wire length is approximate.')}</p></div>`;
-  const refresh = () => {
-    const area = weldArea({ joint: K.joint, a: K.a, t: K.thickness, angle: K.angle, gap: K.gap });
-    const r = consumption({ area, lengthM: K.length, material: K.material, process: K.process, diameter: Number(K.diameter), wfs: K.wfs, flow: K.flow });
-    const rows = !r ? [] : [
-      [t('Secção da solda', 'Weld section'), `${round(area, 1)} mm²`],
-      [t('Metal depositado', 'Deposited metal'), `${round(r.deposit, 2)} kg`],
-      [K.process === '111' ? t('Elétrodos a comprar', 'Electrodes to buy') : K.process === '141' ? t('Vareta', 'Rod') : t('Arame', 'Wire'), `${round(r.consumable, 2)} kg`],
-      r.wireM && [t('Comprimento de arame', 'Wire length'), `${round(r.wireM, 0)} m`],
-      r.arcMin && [t('Tempo de arco', 'Arc time'), `${round(r.arcMin, 1)} min`],
-      r.gasL && [t('Gás', 'Gas'), `${round(r.gasL, 0)} L (${round(r.gasL / 1000, 2)} m³)`],
-    ].filter(Boolean);
-    $('#out', el).innerHTML = r ? `<dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : `<p class="muted">${t('Preencha as medidas.', 'Fill in the sizes.')}</p>`;
-  };
-  bindNumbers(el, (name, v) => { K[name] = v; refresh(); });
-  onChips($('#k', el), (name, v) => { K[name] = name === 'angle' ? Number(v) : v; rerender(); });
   refresh();
 }

@@ -11,7 +11,7 @@ import { criteria, defects } from './views/quality.js';
 import { heat, glossary, notes, stopTicker } from './views/tools.js';
 import { library, grind, relatedNorms } from './views/library.js';
 import { reader, readerAttached } from './views/reader.js';
-import { qual, preheatView, consume } from './views/extra.js';
+import { qual, preheatView } from './views/extra.js';
 import { equiv } from './views/equiv.js';
 import { cost } from './views/cost.js';
 import { jobs } from './views/jobs.js';
@@ -53,7 +53,6 @@ const ROUTES = {
   defects: [defects, ['Guia de Defeitos', 'Defect Guide']],
   preheat: [preheatView, ['Pré-aquecimento', 'Preheat']],
   heat: [heat, ['Aporte Térmico', 'Heat Input']],
-  consume: [consume, ['Consumo de Arame e Gás', 'Wire & Gas Consumption']],
   glossary: [glossary, ['Glossário', 'Glossary']],
   notes: [notes, ['Minhas Notas', 'My Notes']],
   more: [more, ['Mais', 'More']],
@@ -73,7 +72,7 @@ const REFS = {
   defects: ['iso6520', 'iso5817', 'iso17637'],
   preheat: ['en1011', 'iso13916'],
   heat: ['en1011'],
-  consume: ['iso9692', 'iso14175'],
+  cost: ['iso14175', 'iso9692', 'iso15609'],
   glossary: ['iso4063', 'iso6947', 'iso2553', 'awsa30'],
 };
 
@@ -107,6 +106,7 @@ function route() {
   let [name = '', ...args] = location.hash.replace(/^#\/?/, '').split('/');
   if (name === 'calc' && args[0] === 'presets') [name, args] = ['presets', args.slice(1)];
   if (name === 'assistant') name = 'calc';
+  if (name === 'consume') name = 'cost'; // the old Consumption screen now lives inside Welding Cost
   return [ROUTES[name] ? name : '', args.map(decodeURIComponent)];
 }
 

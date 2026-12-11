@@ -5,7 +5,6 @@
       "tab": "BW",
       "iso": "PA",
       "aws": "1G",
-      "draw": "flat",
       "name": {
         "pt": "Plana / ao baixo",
         "en": "Flat"
@@ -20,7 +19,6 @@
       "tab": "BW",
       "iso": "PC",
       "aws": "2G",
-      "draw": "horizontal",
       "name": {
         "pt": "Horizontal",
         "en": "Horizontal"
@@ -34,7 +32,6 @@
       "tab": "BW",
       "iso": "PE",
       "aws": "4G",
-      "draw": "overhead",
       "name": {
         "pt": "Sobre-cabeça (topo)",
         "en": "Overhead groove"
@@ -48,7 +45,6 @@
       "tab": "BW",
       "iso": "PF",
       "aws": "3G ↑",
-      "draw": "vertical",
       "name": {
         "pt": "Vertical ascendente",
         "en": "Vertical up"
@@ -64,7 +60,6 @@
       "tab": "BW",
       "iso": "PG",
       "aws": "3G ↓",
-      "draw": "vertical",
       "name": {
         "pt": "Vertical descendente",
         "en": "Vertical down"
@@ -78,7 +73,6 @@
       "tab": "FW",
       "iso": "PA",
       "aws": "1F",
-      "draw": "trough",
       "name": {
         "pt": "Filete ao baixo",
         "en": "Flat fillet"
@@ -93,7 +87,6 @@
       "tab": "FW",
       "iso": "PB",
       "aws": "2F",
-      "draw": "fillet",
       "name": {
         "pt": "Ângulo horizontal",
         "en": "Horizontal fillet"
@@ -107,7 +100,6 @@
       "tab": "FW",
       "iso": "PD",
       "aws": "4F",
-      "draw": "overhead-fillet",
       "name": {
         "pt": "Filete sobre-cabeça",
         "en": "Overhead fillet"
@@ -121,7 +113,6 @@
       "tab": "FW",
       "iso": "PF",
       "aws": "3F ↑",
-      "draw": "vertical-fillet",
       "name": {
         "pt": "Filete vertical ascendente",
         "en": "Vertical up fillet"
@@ -137,7 +128,6 @@
       "tab": "FW",
       "iso": "PG",
       "aws": "3F ↓",
-      "draw": "vertical-fillet",
       "name": {
         "pt": "Filete vertical descendente",
         "en": "Vertical down fillet"
@@ -151,7 +141,6 @@
       "tab": "PIPE",
       "iso": "PA",
       "aws": "1G",
-      "draw": "pipe-rolled",
       "name": {
         "pt": "Tubo a rodar, soldadura no topo",
         "en": "Rolled pipe, weld on top"
@@ -165,7 +154,6 @@
       "tab": "PIPE",
       "iso": "PC",
       "aws": "2G",
-      "draw": "pipe-vertical",
       "name": {
         "pt": "Tubo vertical fixo, junta horizontal",
         "en": "Fixed vertical pipe, horizontal joint"
@@ -179,7 +167,6 @@
       "tab": "PIPE",
       "iso": "PH",
       "aws": "5G ↑",
-      "draw": "pipe-fixed",
       "name": {
         "pt": "Tubo horizontal fixo, a subir",
         "en": "Fixed horizontal pipe, uphill"
@@ -194,7 +181,6 @@
       "tab": "PIPE",
       "iso": "PJ",
       "aws": "5G ↓",
-      "draw": "pipe-fixed",
       "name": {
         "pt": "Tubo horizontal fixo, a descer",
         "en": "Fixed horizontal pipe, downhill"
@@ -208,7 +194,6 @@
       "tab": "PIPE",
       "iso": "H-L045",
       "aws": "6G ↑",
-      "draw": "pipe-45",
       "name": {
         "pt": "Tubo fixo a 45°, a subir",
         "en": "Fixed pipe at 45°, uphill"
@@ -222,7 +207,6 @@
       "tab": "PIPE",
       "iso": "J-L045",
       "aws": "6G ↓",
-      "draw": "pipe-45",
       "name": {
         "pt": "Tubo fixo a 45°, a descer",
         "en": "Fixed pipe at 45°, downhill"

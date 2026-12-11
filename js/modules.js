@@ -14,7 +14,7 @@ export const modules = () => [
   ['#/presets', 'presets', t('Presets de Oficina', 'Shop Presets'), t('Os seus ajustes de bancada', 'Your bench settings'), 'work'],
   ['#/positions', 'positions', t('Posições e Sentido', 'Positions & Travel'), 'AWS / ISO 6947', 'ref'],
   ['#/equiv', 'equiv', t('Equivalências', 'Equivalences'), t('Posições ISO ↔ AWS', 'ISO ↔ AWS positions'), 'ref'],
-  ['#/cost', 'cost', t('Custo de Soldagem', 'Welding Cost'), t('Por metro e por hora', 'Per metre and per hour'), 'work'],
+  ['#/cost', 'cost', t('Custo de Soldagem', 'Welding Cost'), t('Custo, tempo, arame e gás', 'Cost, time, wire and gas'), 'work'],
   ['#/jobs', 'jobs', t('Obras e Registos', 'Jobs & Logs'), t('Horas, metros, inspeção, CSV', 'Hours, metres, inspection, CSV'), 'work'],
   ['#/grind', 'grind', t('Rebarbar?', 'Grind?'), t('Quando sim, quando não', 'When yes, when not'), 'ref'],
   ['#/decoder', 'labels', t('Rótulos', 'Labels'), t('Cada letra e número', 'Every letter and number'), 'ref'],
@@ -24,7 +24,6 @@ export const modules = () => [
   ['#/defects', 'defects', t('Defeitos', 'Defects'), t('Causa e solução', 'Cause and fix'), 'ref'],
   ['#/preheat', 'preheat', t('Pré-aquecimento', 'Preheat'), 'EN 1011-2', 'calc'],
   ['#/heat', 'heat', t('Aporte Térmico', 'Heat Input'), 'kJ/mm', 'calc'],
-  ['#/consume', 'consume', t('Consumo', 'Consumption'), t('Arame e gás', 'Wire and gas'), 'calc'],
   ['#/glossary', 'glossary', t('Glossário', 'Glossary'), 'PT · EN', 'ref'],
   ['#/notes', 'notes', t('Minhas Notas', 'My Notes'), t('Fotos, qualificações, backup', 'Photos, qualifications, backup'), 'mine'],
 ];

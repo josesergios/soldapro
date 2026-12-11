@@ -235,6 +235,396 @@
       "abbr": "PF / PG (tubos)",
       "en": "Old names of PH / PJ",
       "pt": "Nomes antigos de PH e PJ em tubos"
+    },
+    {
+      "abbr": "PA · 1G / 1F",
+      "en": "Flat position",
+      "pt": "Posição plana (ao baixo): solda feita por cima, a peça deitada"
+    },
+    {
+      "abbr": "PC · 2G",
+      "en": "Horizontal position (groove)",
+      "pt": "Posição horizontal em topo a topo: a junta fica na horizontal e a chapa na vertical"
+    },
+    {
+      "abbr": "PB · 2F",
+      "en": "Horizontal fillet position",
+      "pt": "Ângulo horizontal: filete entre uma chapa deitada e outra em pé"
+    },
+    {
+      "abbr": "PF · 3G ↑ / 3F ↑",
+      "en": "Vertical up / uphill",
+      "pt": "Vertical ascendente (a subir): solda de baixo para cima; a poça é segurada com oscilação, sem pressa"
+    },
+    {
+      "abbr": "PG · 3G ↓ / 3F ↓",
+      "en": "Vertical down / downhill",
+      "pt": "Vertical descendente (a descer): solda de cima para baixo, avanço rápido; só se a WPS permitir"
+    },
+    {
+      "abbr": "PE · 4G",
+      "en": "Overhead position (groove)",
+      "pt": "Sobre-cabeça em topo a topo: soldar por baixo da peça"
+    },
+    {
+      "abbr": "PD · 4F",
+      "en": "Overhead fillet position",
+      "pt": "Ângulo sobre-cabeça: filete soldado por baixo"
+    },
+    {
+      "abbr": "PH · 5G ↑",
+      "en": "Fixed pipe, welding upwards",
+      "pt": "Tubo fixo na horizontal, a subir: soldar de baixo (6 h) até cima (12 h) dos dois lados"
+    },
+    {
+      "abbr": "PJ · 5G ↓",
+      "en": "Fixed pipe, welding downwards",
+      "pt": "Tubo fixo na horizontal, a descer: soldar de cima (12 h) até baixo (6 h)"
+    },
+    {
+      "abbr": "1G rotação",
+      "en": "Rolled pipe",
+      "pt": "Tubo a rodar: o tubo gira e solda-se sempre no topo (posição plana)"
+    },
+    {
+      "abbr": "12 h / 6 h",
+      "en": "Clock positions on a pipe",
+      "pt": "Posições em relógio num tubo: 12 h é o topo, 6 h é o fundo, 3 h e 9 h os lados"
+    },
+    {
+      "abbr": "—",
+      "en": "Joint",
+      "pt": "Junta: a zona onde as duas peças se encontram"
+    },
+    {
+      "abbr": "—",
+      "en": "T-joint",
+      "pt": "Junta em T: uma peça encostada de topo a outra, soldada com filete"
+    },
+    {
+      "abbr": "—",
+      "en": "Lap joint",
+      "pt": "Junta sobreposta: uma peça por cima da outra"
+    },
+    {
+      "abbr": "—",
+      "en": "Corner joint",
+      "pt": "Junta de canto: duas peças a 90° pelas arestas"
+    },
+    {
+      "abbr": "—",
+      "en": "Bevel / groove",
+      "pt": "Chanfro: corte inclinado nas bordas para a solda penetrar"
+    },
+    {
+      "abbr": "—",
+      "en": "Root face",
+      "pt": "Talão: a parte reta que fica na raiz do chanfro"
+    },
+    {
+      "abbr": "—",
+      "en": "Root gap",
+      "pt": "Folga (abertura de raiz): distância entre as peças na raiz"
+    },
+    {
+      "abbr": "—",
+      "en": "Bevel angle",
+      "pt": "Ângulo do chanfro: ângulo total do V (por exemplo 60°)"
+    },
+    {
+      "abbr": "—",
+      "en": "Tack weld",
+      "pt": "Ponteamento (pontos): soldas curtas que seguram as peças antes de soldar"
+    },
+    {
+      "abbr": "—",
+      "en": "Backing strip",
+      "pt": "Cobre-junta (suporte de raiz): tira que apoia a raiz da solda"
+    },
+    {
+      "abbr": "—",
+      "en": "Gouging",
+      "pt": "Goivagem: remover metal pela raiz para soldar o outro lado"
+    },
+    {
+      "abbr": "—",
+      "en": "Weld bead",
+      "pt": "Cordão: cada passe de solda depositado"
+    },
+    {
+      "abbr": "—",
+      "en": "Stringer bead",
+      "pt": "Cordão retilíneo: passe feito sem oscilar"
+    },
+    {
+      "abbr": "—",
+      "en": "Weaving",
+      "pt": "Oscilação: movimento lateral da tocha ou do elétrodo (meia-lua, zigue-zague, triângulo)"
+    },
+    {
+      "abbr": "—",
+      "en": "Weld pool",
+      "pt": "Poça de fusão: o metal líquido sob o arco"
+    },
+    {
+      "abbr": "—",
+      "en": "Penetration",
+      "pt": "Penetração: profundidade a que a solda funde a peça"
+    },
+    {
+      "abbr": "—",
+      "en": "Fusion",
+      "pt": "Fusão: o metal de adição e o metal base ficam realmente unidos"
+    },
+    {
+      "abbr": "—",
+      "en": "Travel speed",
+      "pt": "Velocidade de avanço (mm/min): usada no aporte térmico"
+    },
+    {
+      "abbr": "—",
+      "en": "Work angle / travel angle",
+      "pt": "Ângulo de trabalho (de lado) e ângulo de avanço (para a frente ou para trás)"
+    },
+    {
+      "abbr": "—",
+      "en": "Stick-out",
+      "pt": "Extensão livre (stick-out): comprimento de arame entre o bico e a peça, cerca de 10 a 15 mm"
+    },
+    {
+      "abbr": "—",
+      "en": "Preheat",
+      "pt": "Pré-aquecimento: aquecer a peça antes de soldar para evitar fissuras"
+    },
+    {
+      "abbr": "—",
+      "en": "Interpass temperature",
+      "pt": "Temperatura entre passes: máxima (ou mínima) permitida ao passar de um cordão para o seguinte"
+    },
+    {
+      "abbr": "PWHT",
+      "en": "Post Weld Heat Treatment",
+      "pt": "Tratamento térmico pós-soldadura: alivia tensões depois de soldar"
+    },
+    {
+      "abbr": "—",
+      "en": "Duty cycle",
+      "pt": "Fator de marcha: percentagem do tempo com o arco aberto (também é a capacidade da máquina em 10 minutos)"
+    },
+    {
+      "abbr": "—",
+      "en": "Open circuit voltage",
+      "pt": "Tensão em vazio: tensão da máquina antes de abrir o arco"
+    },
+    {
+      "abbr": "—",
+      "en": "Base metal",
+      "pt": "Metal base: o material das peças a soldar"
+    },
+    {
+      "abbr": "—",
+      "en": "Filler metal",
+      "pt": "Metal de adição: elétrodo, arame ou vareta que enche a junta"
+    },
+    {
+      "abbr": "—",
+      "en": "Weld metal",
+      "pt": "Metal depositado (metal fundido): o que ficou da solda depois de solidificar"
+    },
+    {
+      "abbr": "CE / CET",
+      "en": "Carbon equivalent",
+      "pt": "Carbono equivalente: mede a facilidade de fissurar; quanto maior, mais pré-aquecimento"
+    },
+    {
+      "abbr": "H4 / H5",
+      "en": "Diffusible hydrogen",
+      "pt": "Hidrogénio difusível (ml por 100 g): H4 e H5 são baixos, usados em aços exigentes"
+    },
+    {
+      "abbr": "—",
+      "en": "Electrode oven",
+      "pt": "Estufa de elétrodos: guarda e seca os elétrodos básicos"
+    },
+    {
+      "abbr": "—",
+      "en": "Pickling and passivation",
+      "pt": "Decapagem e passivação: limpeza química do inox depois de soldar, para voltar a ser resistente à corrosão"
+    },
+    {
+      "abbr": "—",
+      "en": "Contact tip",
+      "pt": "Bico de contacto: peça onde o arame recebe a corrente; o diâmetro é o do arame"
+    },
+    {
+      "abbr": "—",
+      "en": "Nozzle",
+      "pt": "Bocal: conduz o gás de proteção à poça"
+    },
+    {
+      "abbr": "—",
+      "en": "Liner",
+      "pt": "Guia (espiral): tubo por onde o arame corre dentro do cabo da tocha"
+    },
+    {
+      "abbr": "—",
+      "en": "Drive roll",
+      "pt": "Roldana: empurra o arame (V para sólido, recartilhada para tubular, U para alumínio)"
+    },
+    {
+      "abbr": "—",
+      "en": "Tungsten electrode",
+      "pt": "Elétrodo de tungsténio: o elétrodo não consumível do TIG"
+    },
+    {
+      "abbr": "—",
+      "en": "Welding helmet / shade",
+      "pt": "Máscara e filtro: o número do filtro (DIN) depende da corrente e do processo"
+    },
+    {
+      "abbr": "—",
+      "en": "Flowmeter",
+      "pt": "Fluxómetro (caudalímetro): regula o caudal do gás em L/min"
+    },
+    {
+      "abbr": "501",
+      "en": "Undercut",
+      "pt": "Mordedura: sulco na borda do cordão (a solda «roendo» a chapa)"
+    },
+    {
+      "abbr": "401",
+      "en": "Lack of fusion",
+      "pt": "Colagem (falta de fusão): o metal não fundiu com a peça ou com o passe anterior"
+    },
+    {
+      "abbr": "402",
+      "en": "Incomplete penetration",
+      "pt": "Falta de penetração: a raiz não ficou fundida"
+    },
+    {
+      "abbr": "2xx",
+      "en": "Porosity",
+      "pt": "Porosidade: bolhas de gás presas no cordão"
+    },
+    {
+      "abbr": "1xx",
+      "en": "Crack",
+      "pt": "Fissura (trinca): defeito grave, nunca aceitável"
+    },
+    {
+      "abbr": "301",
+      "en": "Slag inclusion",
+      "pt": "Inclusão de escória: escória presa dentro do cordão"
+    },
+    {
+      "abbr": "507",
+      "en": "Misalignment (hi-lo)",
+      "pt": "Desalinhamento: chapas ou tubos desnivelados na junta"
+    },
+    {
+      "abbr": "502",
+      "en": "Excess weld metal",
+      "pt": "Excesso de reforço: capa demasiado alta"
+    },
+    {
+      "abbr": "—",
+      "en": "Spatter",
+      "pt": "Salpicos (respingos): gotas de metal projetadas à volta do cordão"
+    },
+    {
+      "abbr": "—",
+      "en": "Arc strike",
+      "pt": "Toque de arco: arco aberto fora da junta, que marca a peça"
+    },
+    {
+      "abbr": "ISO / EN",
+      "en": "International / European Standard",
+      "pt": "Normas internacionais (ISO) e europeias (EN); as EN são adotadas em Portugal como NP EN"
+    },
+    {
+      "abbr": "AWS / ASME / API",
+      "en": "US standards bodies",
+      "pt": "Organismos americanos: AWS (soldadura), ASME (pressão), API (petróleo e gás)"
+    },
+    {
+      "abbr": "ANSI",
+      "en": "American National Standards Institute",
+      "pt": "Instituto Nacional Americano de Normas"
+    },
+    {
+      "abbr": "NR",
+      "en": "Regulatory Standards (Brazil)",
+      "pt": "Normas Regulamentadoras (Brasil): regras de segurança e saúde no trabalho"
+    },
+    {
+      "abbr": "CE",
+      "en": "CE marking",
+      "pt": "Marcação CE: declara que o produto cumpre as regras europeias"
+    },
+    {
+      "abbr": "EXC1 – EXC4",
+      "en": "Execution classes (EN 1090)",
+      "pt": "Classes de execução de estruturas de aço; quanto maior, mais exigente"
+    },
+    {
+      "abbr": "B / C / D",
+      "en": "Quality levels (ISO 5817)",
+      "pt": "Níveis de qualidade das imperfeições: B exigente, C intermédio, D moderado"
+    },
+    {
+      "abbr": "CJP / PJP",
+      "en": "Complete / partial joint penetration",
+      "pt": "Penetração total / parcial da junta (AWS)"
+    },
+    {
+      "abbr": "PQR / WPQ",
+      "en": "Procedure / welder qualification record",
+      "pt": "Registo de qualificação do procedimento (PQR) e do soldador (WPQ), na ASME e AWS"
+    },
+    {
+      "abbr": "IWE / IWT / IWS",
+      "en": "Welding engineer / technologist / specialist",
+      "pt": "Engenheiro, tecnólogo e especialista internacional de soldadura (coordenação)"
+    },
+    {
+      "abbr": "ksi / MPa",
+      "en": "Strength units",
+      "pt": "Unidades de resistência: 1 ksi ≈ 6,9 MPa (E70 = 70 ksi ≈ 490 MPa)"
+    },
+    {
+      "abbr": "EPI",
+      "en": "PPE",
+      "pt": "Equipamento de proteção individual: máscara, luvas, avental, botas, proteção auditiva"
+    },
+    {
+      "abbr": "APR",
+      "en": "Preliminary risk analysis",
+      "pt": "Análise preliminar de risco: feita antes do trabalho, sobretudo a quente"
+    },
+    {
+      "abbr": "PT",
+      "en": "Work permit",
+      "pt": "Permissão de trabalho: autorização escrita para trabalho a quente ou em espaço confinado"
+    },
+    {
+      "abbr": "DDS",
+      "en": "Daily safety dialogue",
+      "pt": "Diálogo diário de segurança: conversa curta antes de começar"
+    },
+    {
+      "abbr": "—",
+      "en": "Hot work",
+      "pt": "Trabalho a quente: soldar, cortar ou rebarbar onde há risco de incêndio"
+    },
+    {
+      "abbr": "—",
+      "en": "Fire watch",
+      "pt": "Vigia de fogo (observador): quem vigia faíscas durante e depois do trabalho a quente"
+    },
+    {
+      "abbr": "—",
+      "en": "Confined space",
+      "pt": "Espaço confinado: sítio com pouca ventilação onde se solda com mais riscos"
     }
   ]
 }

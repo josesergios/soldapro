@@ -35,6 +35,14 @@ function result() {
       <p class="big">${hoursText(m.hours)}</p>
       <p>${t('Tempo de arco', 'Arc time')}: ${hoursText(m.arcHours)} · ${round(m.hoursPerM, 2)} h/m</p>
       <p class="muted">${t(`Com fator de marcha de 25% a 45%: de ${hoursText(fast.hours)} a ${hoursText(slow.hours)}.`, `With a 25–45% duty factor: ${hoursText(fast.hours)} to ${hoursText(slow.hours)}.`)}</p>
+      <h3>${t('Consumo', 'Consumption')}</h3>
+      <dl>
+        <div><dt>${t('Metal depositado', 'Deposited metal')}</dt><dd>${round(m.deposit, 2)} kg</dd></div>
+        <div><dt>${S.process === '111' ? t('Elétrodos a comprar', 'Electrodes to buy') : S.process === '141' ? t('Vareta', 'Rod') : t('Arame', 'Wire')}</dt><dd>${round(m.consumable, 2)} kg</dd></div>
+        ${m.wireM ? `<div><dt>${t('Comprimento de arame', 'Wire length')}</dt><dd>${round(m.wireM, 0)} m</dd></div>` : ''}
+        ${m.gasLiters > 0 ? `<div><dt>${t('Gás', 'Gas')}</dt><dd>${round(m.gasLiters, 0)} L (${round(m.gasLiters / 1000, 2)} m³)</dd></div>` : ''}
+      </dl>
+      <h3>${t('Custos', 'Costs')}</h3>
       <dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${money(v)}</dd></div>`).join('')}
         <div><dt>${t('Custo direto', 'Direct cost')}</dt><dd>${money(m.direct)}</dd></div>
         <div><dt>${t('Despesas gerais', 'Overheads')} (${S.overhead}%)</dt><dd>${money(m.direct * S.overhead / 100)}</dd></div>
