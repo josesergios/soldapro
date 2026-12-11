@@ -62,3 +62,11 @@ As normas ISO, EN, AWS e ASME **não** estão incluídas: são pagas e protegida
 ## Ainda não existe
 
 Treino de posições, OCR de rótulos, sincronização entre aparelhos e leitura de PDF digitalizados (só imagem, sem texto).
+
+## Licença
+
+O código do SoldaPro está sob a [licença MIT](LICENSE). Isso **não** cobre o que tem condições próprias:
+
+- `vendor/pdfjs/`: Apache-2.0 (Mozilla).
+- `docs/`: textos oficiais publicados pelo Ministério do Trabalho e Emprego (NRs) e pela NASA; mantêm as suas condições de origem.
+- Os resumos de normas ISO, EN, AWS, ASME e API são descrições próprias; as normas em si pertencem aos seus editores.
