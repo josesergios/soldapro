@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
   <meta name="theme-color" content="#0f1724">
   <meta name="description" content="SoldaPro — assistente de bolso para soldagem, offline.">
   <title>SoldaPro</title>
@@ -10,12 +11,14 @@
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="stylesheet" href="./css/app.css">
+  <script src="./js/theme.js"></script>
 </head>
 <body>
   <header>
     <a href="#/" class="brand" aria-label="SoldaPro">⚡</a>
     <h1 id="title">SoldaPro</h1>
     <button type="button" id="cheat" aria-label="Colinha ISO ↔ AWS"></button>
+    <button type="button" id="theme" aria-label="Tema claro / escuro"></button>
     <button type="button" id="lang" aria-label="Idioma / Language">EN</button>
   </header>
   <aside id="side" aria-label="Menu"></aside>

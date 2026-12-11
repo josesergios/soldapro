@@ -1,4 +1,4 @@
-import { t, prefs, setPref, $ } from './core.js';
+import { t, prefs, setPref, applyTheme, $ } from './core.js';
 import { icon } from './icons.js';
 import { modules, GROUPS } from './modules.js';
 import * as store from './store.js';
@@ -126,16 +126,20 @@ async function render({ keepScroll = false } = {}) {
   stopTicker();
   try { db.custom = await store.all('presets'); } catch { db.custom = []; }
   try { db.docs = new Set(await store.keys('docs')); } catch { db.docs = new Set(); }
+  try { db.limits = Object.fromEntries((await store.all('limits')).map((l) => [l.id, l])); } catch { db.limits = {}; }
   // Built-in summaries the user did not hide, after the user's own standards.
   let own = [];
   try { own = (await store.all('norms')).sort((x, y) => y.updated - x.updated); } catch { /* storage blocked */ }
   db.standards = [...own, ...db.baseStandards.filter((s) => !(prefs.hidden || []).includes(s.id))];
-  db.allPresets = [...db.custom.sort((a, b) => b.updated - a.updated), ...db.presets];
+  db.hiddenPresets = db.presets.filter((p) => (prefs.hiddenPresets || []).includes(p.id));
+  db.allPresets = [...db.custom.sort((a, b) => b.updated - a.updated), ...db.presets.filter((p) => !(prefs.hiddenPresets || []).includes(p.id))];
   document.documentElement.lang = prefs.lang === 'en' ? 'en' : 'pt';
   document.body.dataset.route = name || 'home';
   renderSide(name);
   $('#title').textContent = t(title);
   $('#lang').textContent = prefs.lang === 'pt' ? 'EN' : 'PT';
+  $('#theme').textContent = prefs.theme === 'light' ? '🌙' : '☀️';
+  $('#theme').setAttribute('aria-label', prefs.theme === 'light' ? t('Mudar para tema escuro', 'Switch to dark theme') : t('Mudar para tema claro (sol)', 'Switch to light theme (sun)'));
   $('#cheat').setAttribute('aria-label', t('Colinha ISO ↔ AWS', 'ISO ↔ AWS cheat sheet'));
   $('#nav').innerHTML = NAV.map(([r, ico, label]) =>
     `<a href="#/${r}" ${r === name ? 'aria-current="page"' : ''}>${icon(ico)}${t(label)}</a>`).join('');
@@ -148,6 +152,10 @@ async function render({ keepScroll = false } = {}) {
   window.scrollTo(0, keepScroll ? y : 0);
 }
 
+$('#theme').addEventListener('click', () => {
+  applyTheme(prefs.theme === 'light' ? 'dark' : 'light');
+  render({ keepScroll: true });
+});
 $('#lang').addEventListener('click', () => {
   setPref('lang', prefs.lang === 'pt' ? 'en' : 'pt');
   render({ keepScroll: true });

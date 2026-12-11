@@ -1,9 +1,9 @@
 // Local storage in IndexedDB: notes, qualifications, own presets, own standards, jobs, job logs and attached PDFs.
-const STORES = ['notes', 'quals', 'presets', 'docs', 'norms', 'jobs', 'logs'];
+const STORES = ['notes', 'quals', 'presets', 'docs', 'norms', 'jobs', 'logs', 'limits'];
 
 const open = () =>
   new Promise((resolve, reject) => {
-    const req = indexedDB.open('soldapro', 3);
+    const req = indexedDB.open('soldapro', 4);
     req.onupgradeneeded = () => {
       for (const name of STORES) if (!req.result.objectStoreNames.contains(name)) req.result.createObjectStore(name, { keyPath: 'id' });
     };
@@ -82,6 +82,19 @@ export function cleanNorm(n) {
   };
 }
 
+/** The user's own acceptance limits for one defect code (id = ISO 6520 code), with the edition they checked. */
+export function cleanLimit(l) {
+  const v = (x) => str(x, 80).trim();
+  return {
+    id: str(l.id, 20).trim(),
+    edition: str(l.edition, 40).trim(),
+    checked: /^\d{4}-\d{2}-\d{2}$/.test(l.checked) ? l.checked : '',
+    B: v(l.B), C: v(l.C), D: v(l.D),
+    aws: str(l.aws, 500).trim(),
+    updated: Number(l.updated) || Date.now(),
+  };
+}
+
 export function cleanJob(j) {
   return {
     id: str(j.id, 60), name: str(j.name, 200).trim() || 'Obra', client: str(j.client, 200), place: str(j.place, 200),
@@ -102,8 +115,8 @@ export function cleanLog(l) {
 }
 
 export async function exportJson() {
-  const [notes, quals, presets, norms, jobs, logs] = await Promise.all(['notes', 'quals', 'presets', 'norms', 'jobs', 'logs'].map(all));
-  return JSON.stringify({ app: 'soldapro', version: 3, exportedAt: new Date().toISOString(), notes, quals, presets, norms, jobs, logs }, null, 2);
+  const [notes, quals, presets, norms, jobs, logs, limits] = await Promise.all(['notes', 'quals', 'presets', 'norms', 'jobs', 'logs', 'limits'].map(all));
+  return JSON.stringify({ app: 'soldapro', version: 4, exportedAt: new Date().toISOString(), notes, quals, presets, norms, jobs, logs, limits }, null, 2);
 }
 
 /** Validates a backup file and merges it by id. Older backups lack the newer lists. */
@@ -117,7 +130,7 @@ export async function importJson(text) {
   }));
   const quals = list('quals').map((q) => ({ id: str(q.id, 60), label: str(q.label, 200), done: !!q.done }));
   const batches = [['notes', notes], ['quals', quals], ['presets', list('presets').map(cleanPreset)], ['norms', list('norms').map(cleanNorm)],
-    ['jobs', list('jobs').map(cleanJob)], ['logs', list('logs').map(cleanLog)]];
+    ['jobs', list('jobs').map(cleanJob)], ['logs', list('logs').map(cleanLog)], ['limits', list('limits').map(cleanLimit).filter((l) => l.id)]];
   let count = 0;
   for (const [store, items] of batches) for (const item of items) { await put(store, item); count += 1; }
   return count;

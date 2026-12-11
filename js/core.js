@@ -13,10 +13,19 @@ export const prefs = {
   cost: read('cost', {}),
   timer: read('timer', null),
   favs: read('favs', []),
+  theme: read('theme', 'dark'),
+  hiddenPresets: read('hiddenPresets', []),
 };
 export function setPref(key, value) {
   prefs[key] = value;
   try { localStorage.setItem(`soldapro.${key}`, JSON.stringify(value)); } catch { /* storage blocked */ }
+}
+/** Light/dark theme: sets the attribute on <html> and the browser bar colour. */
+export function applyTheme(theme) {
+  setPref('theme', theme);
+  document.documentElement.dataset.theme = theme;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = theme === 'light' ? '#f4f6fa' : '#0f1724';
 }
 
 /** t('Português', 'English') or t({pt, en}) or t([pt, en]) */

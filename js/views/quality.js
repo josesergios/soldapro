@@ -1,5 +1,6 @@
 // Acceptance criteria and defect guide.
-import { t, $, chips, onChips } from '../core.js';
+import { t, esc, $, chips, onChips } from '../core.js';
+import * as store from '../store.js';
 import { isoLimit, throat } from '../calc.js';
 import { defectSvg } from '../svg.js';
 
@@ -14,6 +15,7 @@ function table(db) {
   return db.criteria.items
     .filter((c) => c.joints.includes(joint))
     .map((c) => {
+      const own = db.limits?.[c.code];
       const b = c.needs.includes('root') ? root : width;
       // Fillet porosity limits are based on the throat, not the plate thickness.
       const levels = ['B', 'C', 'D'].map((lv) => {
@@ -30,16 +32,53 @@ function table(db) {
         <h3><span class="badge">${c.code}</span> ${c.name.pt} <small>${c.name.en}</small></h3>
         ${defectSvg(c.draw, t(c.name))}
         <div class="levels">${levels
-          .map(([lv, r]) => `<div><small>ISO ${lv}</small><b>${!r.permitted ? t('Não permitido', 'Not permitted') : `≤ ${r.value} mm`}</b>${r.short ? `<small>${t('só defeitos curtos', 'short only')}</small>` : ''}</div>`)
+          .map(([lv, r]) => {
+            const app = !r.permitted ? t('Não permitido', 'Not permitted') : `≤ ${r.value} mm`;
+            const mine = own?.[lv];
+            return `<div><small>ISO ${lv}${mine ? ` · ${t('minha', 'mine')}` : ''}</small><b>${esc(mine || app)}</b>${mine ? `<small>${t('app (2014)', 'app (2014)')}: ${app}</small>` : r.short ? `<small>${t('só defeitos curtos', 'short only')}</small>` : ''}</div>`;
+          })
           .join('')}</div>
         ${c.isoNote ? `<p class="muted">${t(c.isoNote)}</p>` : ''}
-        <p><b>AWS D1.1:</b> ${t(c.aws)}</p>
+        <p><b>AWS D1.1:</b> ${own?.aws ? `${esc(own.aws)} <span class="badge ok">${t('MINHA', 'MINE')}</span>` : t(c.aws)}</p>
+        ${own ? `<p class="muted">${own.edition ? `${t('Edição', 'Edition')}: ${esc(own.edition)} · ` : ''}${own.checked ? `${t('verificado em', 'checked on')} ${esc(own.checked)}` : t('sem data de verificação', 'no check date')}</p>` : ''}
+        <a class="btn secondary" href="#/criteria/edit/${esc(c.code)}">${own ? t('Editar os meus limites', 'Edit my limits') : t('Pôr os limites da minha edição', 'Set limits from my edition')}</a>
       </section>`;
     })
     .join('');
 }
 
+function limitForm(el, db, code) {
+  const c = db.criteria.items.find((x) => x.code === code);
+  if (!c) { location.hash = '#/criteria'; return; }
+  const own = db.limits?.[code] || {};
+  el.innerHTML = `<form class="card" id="lf">
+    <h2><span class="badge">${esc(c.code)}</span> ${esc(t(c.name))}</h2>
+    <p class="muted">${t('Escreva os limites como estão na sua edição da norma (ex.: 0,5 mm, h ≤ 1 mm + 0,1 b). Se deixar em branco, o app usa o valor da edição de 2014.', 'Write the limits as printed in your edition of the standard (e.g. 0.5 mm, h ≤ 1 mm + 0.1 b). Left empty, the app uses its 2014 edition value.')}</p>
+    <label class="field">${t('Edição que conferiu', 'Edition you checked')} <input type="text" name="edition" maxlength="40" placeholder="ISO 5817:2023" value="${esc(own.edition)}"></label>
+    <label class="field">${t('Verificado em', 'Checked on')} <input type="date" name="checked" value="${esc(own.checked || new Date().toISOString().slice(0, 10))}"></label>
+    ${['B', 'C', 'D'].map((lv) => `<label class="field">ISO 5817 — ${t('nível', 'level')} ${lv} <input type="text" name="${lv}" maxlength="80" value="${esc(own[lv])}"></label>`).join('')}
+    <label class="field">AWS D1.1 <textarea name="aws" rows="3" maxlength="500">${esc(own.aws)}</textarea></label>
+    <button class="btn">${t('Guardar', 'Save')}</button>
+    ${db.limits?.[code] ? `<button type="button" class="btn secondary" id="reset">${t('Repor o valor do app', 'Restore app value')}</button>` : ''}
+    <a class="btn secondary" href="#/criteria">${t('Cancelar', 'Cancel')}</a>
+  </form>`;
+  $('#lf', el).addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const f = ev.target.elements;
+    const limit = store.cleanLimit({ id: code, edition: f.edition.value, checked: f.checked.value, B: f.B.value, C: f.C.value, D: f.D.value, aws: f.aws.value });
+    if (limit.B || limit.C || limit.D || limit.aws) await store.put('limits', limit);
+    else await store.remove('limits', code);
+    location.hash = '#/criteria';
+  });
+  $('#reset', el)?.addEventListener('click', async () => {
+    if (!confirm(t('Repor os valores do app para este defeito?', 'Restore the app values for this defect?'))) return;
+    await store.remove('limits', code);
+    location.hash = '#/criteria';
+  });
+}
+
 export function criteria(el, db, args, rerender) {
+  if (args[0] === 'edit') return limitForm(el, db, args[1]);
   const fw = state.joint === 'FW';
   el.innerHTML = `<div id="k">
     <p class="warn">⚠️ ${t(db.criteria.disclaimer)}</p>

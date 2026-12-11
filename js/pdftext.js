@@ -15,7 +15,7 @@ async function load() {
  */
 export async function extractText(blob, onProgress = () => {}) {
   const pdfjs = await load();
-  const task = pdfjs.getDocument({ data: await blob.arrayBuffer() });
+  const task = pdfjs.getDocument({ data: await blob.arrayBuffer(), isEvalSupported: false });
   const pdf = await task.promise;
   try {
     const parts = [];

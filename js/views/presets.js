@@ -49,7 +49,9 @@ export function presetCard(p, open) {
       <div class="row">
         <button type="button" class="btn secondary fav" data-fav="${esc(p.id)}" aria-pressed="${fav}">${icon('star')} ${fav ? t('Favorito', 'Favourite') : t('Favoritar', 'Add favourite')}</button>
         ${p.custom ? `<a class="btn secondary" href="#/presets/edit/${esc(p.id)}">${t('Editar', 'Edit')}</a>
-        <button type="button" class="btn secondary" data-del="${esc(p.id)}">${t('Apagar', 'Delete')}</button>` : ''}
+        <button type="button" class="btn secondary" data-del="${esc(p.id)}">${t('Apagar', 'Delete')}</button>`
+        : `<a class="btn secondary" href="#/presets/edit/copy-${esc(p.id)}">${t('Criar a minha versão', 'Create my version')}</a>
+        <button type="button" class="btn secondary" data-hide="${esc(p.id)}">${t('Esconder', 'Hide')}</button>`}
       </div>
     </details>`;
 }
@@ -58,7 +60,12 @@ function bindCards(el, rerender) {
   el.addEventListener('click', async (ev) => {
     const fav = ev.target.closest('[data-fav]');
     const del = ev.target.closest('[data-del]');
-    if (fav) {
+    const hide = ev.target.closest('[data-hide]');
+    if (hide) {
+      setPref('hiddenPresets', [...new Set([...(prefs.hiddenPresets || []), hide.dataset.hide])]);
+      location.hash = '#/presets';
+      rerender();
+    } else if (fav) {
       toggleFav(fav.dataset.fav);
       rerender();
     } else if (del && confirm(t('Apagar este preset?', 'Delete this preset?'))) {
@@ -84,6 +91,7 @@ function list(el, db, rerender) {
     </details>
     ${handToggle()}
     ${shown.length ? shown.map((p) => presetCard(p, false)).join('') : `<p class="muted">${t('Sem preset para este filtro.', 'No preset for this filter.')}</p>`}
+    ${db.hiddenPresets.length ? `<a class="btn secondary" href="#/presets/hidden">${t('Presets escondidos', 'Hidden presets')} (${db.hiddenPresets.length})</a>` : ''}
     <p class="muted">${t('Valores testados em bancada. Cada máquina responde de forma diferente: ajuste num retalho primeiro.', 'Bench-tested values. Every machine differs: set up on scrap first.')}</p></div>`;
   onChips($('#p', el), (name, v) => {
     if (name === 'hand') setPref('hand', v);
@@ -101,19 +109,21 @@ const passRow = (s = {}) => `<div class="pass">
 </div>`;
 
 async function form(el, db, id) {
-  const editing = id === 'new' ? null : db.custom.find((p) => p.id === id);
-  const draft = { process: editing?.process[0] || '135', joint: editing?.joint || '', position: editing?.position || '' };
+  const seed = id.startsWith('copy-') ? db.presets.find((p) => p.id === id.slice(5)) : null;
+  const editing = id === 'new' || seed ? null : db.custom.find((p) => p.id === id);
+  const src = editing || seed;
+  const draft = { process: src?.process[0] || '135', joint: src?.joint || '', position: src?.position || '' };
   el.innerHTML = `<form class="card" id="pf">
-    <h2>${editing ? t('Editar preset', 'Edit preset') : t('Novo preset', 'New preset')}</h2>
+    <h2>${editing ? t('Editar preset', 'Edit preset') : seed ? t('A minha versão do preset', 'My version of the preset') : t('Novo preset', 'New preset')}</h2>${seed ? `<p class="muted">${t('Cópia editável; o original fica como está e pode ser escondido depois. Só o primeiro processo é copiado.', 'Editable copy; the original stays as it is and can be hidden afterwards. Only the first process is copied.')}</p>` : ''}
     <h3>${t('Processo', 'Process')}</h3>${chips('process', [...PROCESSES, '131'].map((p) => [p, p]), draft.process)}
     <h3>${t('Junta', 'Joint')}</h3>${chips('joint', [['', t('Nenhuma', 'None')], ['BW', 'BW'], ['FW', 'FW']], draft.joint)}
     <h3>${t('Posição', 'Position')}</h3>${chips('position', [['', t('Geral', 'General')], ...POSITIONS.map((p) => [p, `${p}<small class="aws">${aws(p)}</small>`])], draft.position)}
-    <label class="field">${t('Título', 'Title')} <input type="text" name="title" required maxlength="200" value="${esc(editing ? t(editing.title) : '')}" placeholder="${t('Ex.: Estrutura 8 mm obra X', 'E.g. 8 mm frame job X')}"></label>
-    <label class="field">${t('Gás (L/min)', 'Gas (L/min)')} <input type="text" name="gas" maxlength="20" inputmode="decimal" value="${esc(editing?.gasFlow)}"></label>
+    <label class="field">${t('Título', 'Title')} <input type="text" name="title" required maxlength="200" value="${esc(src ? t(src.title) : '')}" placeholder="${t('Ex.: Estrutura 8 mm obra X', 'E.g. 8 mm frame job X')}"></label>
+    <label class="field">${t('Gás (L/min)', 'Gas (L/min)')} <input type="text" name="gas" maxlength="20" inputmode="decimal" value="${esc(src?.gasFlow)}"></label>
     <h3>${t('Passes', 'Passes')}</h3>
-    <div id="passes">${(editing?.passes.length ? editing.passes : [{}]).map(passRow).join('')}</div>
+    <div id="passes">${(src?.passes?.length ? src.passes : [{}]).map(passRow).join('')}</div>
     <button type="button" class="btn secondary" id="addp">+ ${t('Passe', 'Pass')}</button>
-    <label class="field">${t('Técnica e observações', 'Technique and remarks')} <textarea name="tech" rows="3" maxlength="2000">${esc(editing?.technique ? t(editing.technique) : '')}</textarea></label>
+    <label class="field">${t('Técnica e observações', 'Technique and remarks')} <textarea name="tech" rows="3" maxlength="2000">${esc(src?.technique ? t(src.technique) : '')}</textarea></label>
     <label class="field">${t('Foto do cordão', 'Bead photo')} <input type="file" name="photo" accept="image/*"></label>
     ${editing?.photo ? `<label class="check"><input type="checkbox" name="nophoto"> <span>${t('Remover foto atual', 'Remove current photo')}</span></label>` : ''}
     <p class="warn" id="err" hidden></p>
@@ -153,8 +163,21 @@ async function form(el, db, id) {
   });
 }
 
+function hiddenList(el, db, rerender) {
+  el.innerHTML = `<a class="btn secondary" href="#/presets">← ${t('Todos os presets', 'All presets')}</a>
+    <h2>${t('Presets escondidos', 'Hidden presets')}</h2>
+    ${db.hiddenPresets.length ? db.hiddenPresets.map((p) => `<div class="card"><strong>${esc(p.process.join('+'))}</strong> — ${esc(t(p.title))}<button type="button" class="btn secondary" data-restore="${esc(p.id)}">${t('Mostrar outra vez', 'Show again')}</button></div>`).join('') : `<p class="muted">${t('Nenhum preset escondido.', 'No hidden presets.')}</p>`}`;
+  el.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-restore]');
+    if (!b) return;
+    setPref('hiddenPresets', (prefs.hiddenPresets || []).filter((x) => x !== b.dataset.restore));
+    rerender();
+  });
+}
+
 export async function presets(el, db, [id, editId], rerender) {
   if (id === 'edit') return form(el, db, editId);
+  if (id === 'hidden') return hiddenList(el, db, rerender);
   const one = id && db.allPresets.find((p) => p.id === id);
   if (!one) return list(el, db, rerender);
   el.innerHTML = `<a class="btn secondary" href="#/presets">← ${t('Ver todos os presets', 'All presets')}</a><div id="h">${handToggle()}</div>${presetCard(one, true)}`;

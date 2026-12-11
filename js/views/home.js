@@ -1,4 +1,4 @@
-import { t, esc, $, prefs, setPref, chips, onChips, colorize } from '../core.js';
+import { t, esc, $, prefs, setPref, applyTheme, chips, onChips, colorize } from '../core.js';
 import { buildIndex, search } from '../search.js';
 import { posLabel } from '../calc.js';
 import { jointSvg } from '../svg.js';
@@ -53,9 +53,17 @@ export function more(el, db, args, rerender) {
     <section class="card" id="lang-card">
       <h2>${t('Idioma', 'Language')}</h2>
       ${chips('lang', [['pt', 'Português'], ['en', 'English']], prefs.lang)}
+    </section>
+    <section class="card" id="theme-card">
+      <h2>${t('Tema', 'Theme')}</h2>
+      ${chips('theme', [['dark', t('Escuro', 'Dark')], ['light', t('Claro (ao sol)', 'Light (in the sun)')]], prefs.theme)}
     </section>`;
   onChips($('#lang-card', el), (name, v) => {
     setPref(name, v);
+    rerender();
+  });
+  onChips($('#theme-card', el), (name, v) => {
+    applyTheme(v);
     rerender();
   });
 }
