@@ -9,7 +9,7 @@ import { positions } from './views/positions.js';
 import { criteria, defects } from './views/quality.js';
 import { heat, glossary, notes, stopTicker } from './views/tools.js';
 import { library, grind, relatedNorms } from './views/library.js';
-import { reader } from './views/reader.js';
+import { reader, readerAttached } from './views/reader.js';
 import { qual, preheatView, consume } from './views/extra.js';
 import { equiv } from './views/equiv.js';
 import { cost } from './views/cost.js';
@@ -46,6 +46,7 @@ const ROUTES = {
   grind: [grind, ['Rebarbar ou não?', 'Grind or not?']],
   norms: [library, ['Normas', 'Standards']],
   read: [reader, ['Ler norma', 'Read standard']],
+  readpdf: [readerAttached, ['Ler o meu PDF', 'Read my PDF']],
   qual: [qual, ['Prova de Soldador', 'Welder Test']],
   criteria: [criteria, ['Critérios de Aceitação', 'Acceptance Criteria']],
   defects: [defects, ['Guia de Defeitos', 'Defect Guide']],

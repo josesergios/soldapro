@@ -151,7 +151,8 @@ async function detailView(el, db, s, rerender) {
       ${sources(s).map(([name, href]) => `<a class="btn secondary" href="${href}" target="_blank" rel="noopener">${name} ↗</a>`).join('')}
       <h3>${t('A minha cópia (PDF)', 'My copy (PDF)')}</h3>
       ${doc
-        ? `<a class="btn" href="${url}" target="_blank" rel="noopener">📄 ${t('Abrir', 'Open')} ${esc(doc.name)}</a>
+        ? `<a class="btn" href="#/readpdf/${s.id}">📖 ${t('Ler com busca e índice', 'Read with search and contents')}</a>
+           <a class="btn secondary" href="${url}" target="_blank" rel="noopener">📄 ${t('Abrir o PDF original', 'Open the original PDF')} (${esc(doc.name)})</a>
            <button type="button" class="btn secondary" id="rmdoc">${t('Remover a cópia', 'Remove copy')}</button>`
         : `<label class="field">${t('Anexar o PDF que já tem', 'Attach the PDF you own')} <input type="file" id="pdf" accept="application/pdf,.pdf"></label>`}
       <p class="muted" id="msg">${t('Fica guardado só neste aparelho e funciona sem internet.', 'Stored only on this device and works offline.')}</p>

@@ -184,6 +184,15 @@ test('CSV export quotes cells and blocks spreadsheet formulas', () => {
   assert.ok(row.includes(`"'@cmd"`) && row.includes('"3G"') && row.includes('"linha1 linha2"'), row);
 });
 
+test('pdf.js is shipped with its licence and cached with the documents', () => {
+  const sw = readFileSync(new URL('sw.js', root), 'utf8');
+  for (const f of ['pdf.min.mjs', 'pdf.worker.min.mjs']) {
+    assert.ok(existsSync(new URL(`vendor/pdfjs/${f}`, root)), f);
+    assert.ok(sw.includes(`'./vendor/pdfjs/${f}'`), `${f} not cached`);
+  }
+  assert.ok(readFileSync(new URL('vendor/pdfjs/LICENSE', root), 'utf8').includes('Apache License'));
+});
+
 test('service worker precaches every app file', () => {
   const sw = readFileSync(new URL('sw.js', root), 'utf8');
   const listed = [...sw.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]);

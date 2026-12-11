@@ -1,5 +1,5 @@
 // Offline-first service worker. Bump VERSION whenever any file below changes.
-const VERSION = 'soldapro-v26';
+const VERSION = 'soldapro-v28';
 const FILES = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const FILES = [
   './js/decoder.js',
   './js/icons.js',
   './js/reflow.js',
+  './js/pdftext.js',
   './js/search.js',
   './js/store.js',
   './js/svg.js',
@@ -45,6 +46,8 @@ const FILES = [
 // Bump DOCS when a file in docs/ changes.
 const DOCS = 'soldapro-docs-1';
 const DOC_FILES = [
+  './vendor/pdfjs/pdf.min.mjs',
+  './vendor/pdfjs/pdf.worker.min.mjs',
   './docs/nasa-std-5006a.pdf',
   './docs/nasa-std-5006a.txt',
   './docs/nr-15.pdf',
