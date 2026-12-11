@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "terms": [
+    {
+      "abbr": "BW",
+      "en": "Butt Weld",
+      "pt": "Topo a Topo"
+    },
+    {
+      "abbr": "FW",
+      "en": "Fillet Weld",
+      "pt": "Ângulo / Filete"
+    },
+    {
+      "abbr": "WPS / EPS",
+      "en": "Welding Procedure Specification",
+      "pt": "Especificação de Procedimento de Soldadura"
+    },
+    {
+      "abbr": "WPQR",
+      "en": "Welding Procedure Qualification Record",
+      "pt": "Registo de Qualificação do Procedimento"
+    },
+    {
+      "abbr": "HAZ / ZTA",
+      "en": "Heat Affected Zone",
+      "pt": "Zona Termicamente Afetada"
+    },
+    {
+      "abbr": "NDT / END",
+      "en": "Non-Destructive Testing",
+      "pt": "Ensaios Não Destrutivos"
+    },
+    {
+      "abbr": "VT",
+      "en": "Visual Testing",
+      "pt": "Inspeção Visual"
+    },
+    {
+      "abbr": "PT",
+      "en": "Penetrant Testing",
+      "pt": "Líquidos Penetrantes"
+    },
+    {
+      "abbr": "MT",
+      "en": "Magnetic Particle Testing",
+      "pt": "Partículas Magnéticas"
+    },
+    {
+      "abbr": "UT",
+      "en": "Ultrasonic Testing",
+      "pt": "Ultrassons"
+    },
+    {
+      "abbr": "RT",
+      "en": "Radiographic Testing",
+      "pt": "Radiografia"
+    },
+    {
+      "abbr": "—",
+      "en": "Weld Gauge",
+      "pt": "Cantilhão (medidor de solda: garganta / perna / reforço)"
+    },
+    {
+      "abbr": "a",
+      "en": "Throat thickness",
+      "pt": "Garganta do cordão"
+    },
+    {
+      "abbr": "z",
+      "en": "Leg length",
+      "pt": "Perna / cateto"
+    },
+    {
+      "abbr": "HI",
+      "en": "Heat Input",
+      "pt": "Aporte térmico (kJ/mm)"
+    },
+    {
+      "abbr": "111 / SMAW",
+      "en": "Shielded Metal Arc Welding",
+      "pt": "Elétrodo revestido (SER)"
+    },
+    {
+      "abbr": "131 / GMAW",
+      "en": "MIG Welding",
+      "pt": "MIG (gás inerte)"
+    },
+    {
+      "abbr": "135 / GMAW",
+      "en": "MAG Welding, solid wire",
+      "pt": "MIG/MAG arame sólido"
+    },
+    {
+      "abbr": "136 / FCAW",
+      "en": "Flux-Cored Arc Welding",
+      "pt": "Arame tubular com fluxo"
+    },
+    {
+      "abbr": "138 / MCAW",
+      "en": "Metal-Cored Arc Welding",
+      "pt": "Arame com núcleo metálico"
+    },
+    {
+      "abbr": "141 / GTAW",
+      "en": "TIG Welding",
+      "pt": "TIG"
+    },
+    {
+      "abbr": "CC+ / DCEP",
+      "en": "Direct Current Electrode Positive",
+      "pt": "Corrente contínua, elétrodo no positivo"
+    },
+    {
+      "abbr": "CC− / DCEN",
+      "en": "Direct Current Electrode Negative",
+      "pt": "Corrente contínua, elétrodo no negativo"
+    },
+    {
+      "abbr": "—",
+      "en": "Short-circuit transfer",
+      "pt": "Curto-circuito (precisão, chapas finas e raiz)"
+    },
+    {
+      "abbr": "—",
+      "en": "Globular transfer",
+      "pt": "Globular (menor penetração, gotas maiores)"
+    },
+    {
+      "abbr": "—",
+      "en": "Spray transfer",
+      "pt": "Spray (alta deposição / produção)"
+    },
+    {
+      "abbr": "—",
+      "en": "Synergic mode",
+      "pt": "Modo sinérgico"
+    },
+    {
+      "abbr": "—",
+      "en": "Inductance",
+      "pt": "Indutância (ajuste fino do arco)"
+    },
+    {
+      "abbr": "CO₂",
+      "en": "Carbon dioxide (active gas)",
+      "pt": "Dióxido de carbono (gás ativo)"
+    },
+    {
+      "abbr": "O₂",
+      "en": "Oxygen (active gas)",
+      "pt": "Oxigénio (gás ativo)"
+    },
+    {
+      "abbr": "Ar",
+      "en": "Argon (inert gas)",
+      "pt": "Árgon (gás inerte)"
+    },
+    {
+      "abbr": "He",
+      "en": "Helium (inert gas)",
+      "pt": "Hélio (gás inerte)"
+    },
+    {
+      "abbr": "—",
+      "en": "Root pass",
+      "pt": "Passe de raiz"
+    },
+    {
+      "abbr": "—",
+      "en": "Fill pass",
+      "pt": "Enchimento"
+    },
+    {
+      "abbr": "—",
+      "en": "Cap pass",
+      "pt": "Capa"
+    },
+    {
+      "abbr": "—",
+      "en": "Back weld",
+      "pt": "Reprise"
+    },
+    {
+      "abbr": "—",
+      "en": "Weld face beads",
+      "pt": "Cordões à vista"
+    },
+    {
+      "abbr": "—",
+      "en": "Grinding",
+      "pt": "Rebarbar / rebarbagem"
+    },
+    {
+      "abbr": "—",
+      "en": "Push technique",
+      "pt": "Empurrar"
+    },
+    {
+      "abbr": "—",
+      "en": "Drag technique",
+      "pt": "Puxar"
+    },
+    {
+      "abbr": "PA – PJ",
+      "en": "Welding positions (ISO 6947)",
+      "pt": "Posições de soldadura (ISO 6947): PA plana, PB ângulo horizontal, PC horizontal, PD ângulo sobre-cabeça, PE sobre-cabeça, PF vertical a subir, PG vertical a descer, PH tubo a subir, PJ tubo a descer"
+    },
+    {
+      "abbr": "1G – 6G",
+      "en": "Groove weld positions (AWS)",
+      "pt": "Posições de topo a topo (AWS): 1G plana, 2G horizontal, 3G vertical, 4G sobre-cabeça, 5G tubo fixo, 6G tubo a 45°"
+    },
+    {
+      "abbr": "1F – 5F",
+      "en": "Fillet weld positions (AWS)",
+      "pt": "Posições de filete (AWS): 1F plana, 2F horizontal, 3F vertical, 4F sobre-cabeça, 5F tubo fixo sobre chapa"
+    },
+    {
+      "abbr": "1FR / 2FR",
+      "en": "Fillet with pipe rotation",
+      "pt": "Filete com o tubo a rodar (R = rotation)"
+    },
+    {
+      "abbr": "H-L045 / J-L045",
+      "en": "Fixed pipe inclined at 45°",
+      "pt": "Tubo fixo a 45°: H a subir (6G ↑), J a descer (6G ↓)"
+    },
+    {
+      "abbr": "↑ / ↓",
+      "en": "Uphill / downhill",
+      "pt": "A subir / a descer (vertical e tubos)"
+    },
+    {
+      "abbr": "PF / PG (tubos)",
+      "en": "Old names of PH / PJ",
+      "pt": "Nomes antigos de PH e PJ em tubos"
+    }
+  ]
+}

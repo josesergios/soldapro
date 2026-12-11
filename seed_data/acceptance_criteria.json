@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "disclaimer": {
+    "pt": "Resumo de referência, não conferido contra o texto oficial das normas. Para aceitar ou rejeitar uma peça, use a edição em vigor da norma e a WPS.",
+    "en": "Reference summary, not checked against the official text of the standards. To accept or reject a part, use the current edition of the standard and the WPS."
+  },
+  "items": [
+    {
+      "code": "501", "draw": "undercut", "joints": ["BW", "FW"], "needs": [],
+      "name": { "pt": "Mordedura", "en": "Undercut" },
+      "iso": {
+        "B": [ { "maxT": 3, "np": true }, { "kt": 0.05, "cap": 0.5 } ],
+        "C": [ { "maxT": 3, "kt": 0.1, "short": true }, { "kt": 0.1, "cap": 0.5 } ],
+        "D": [ { "maxT": 3, "kt": 0.2, "short": true }, { "kt": 0.2, "cap": 1 } ]
+      },
+      "aws": { "pt": "Cargas estáticas: t < 25 mm → máx. 1 mm (até 2 mm em 50 mm acumulados por cada 300 mm). t ≥ 25 mm → máx. 2 mm. Cargas cíclicas têm limites mais apertados.", "en": "Static loading: t < 25 mm → max 1 mm (up to 2 mm for 50 mm accumulated in any 300 mm). t ≥ 25 mm → max 2 mm. Cyclic loading is stricter." }
+    },
+    {
+      "code": "502", "draw": "reinforcement", "joints": ["BW"], "needs": ["b"],
+      "name": { "pt": "Excesso de reforço", "en": "Excess weld metal" },
+      "iso": {
+        "B": [ { "base": 1, "kb": 0.1, "cap": 5 } ],
+        "C": [ { "base": 1, "kb": 0.15, "cap": 7 } ],
+        "D": [ { "base": 1, "kb": 0.25, "cap": 10 } ]
+      },
+      "aws": { "pt": "Junta de topo: reforço máx. 3 mm para t ≤ 25 mm; 5 mm até 50 mm; 6 mm acima. Transição suave.", "en": "Butt joint: max reinforcement 3 mm for t ≤ 25 mm; 5 mm up to 50 mm; 6 mm above. Smooth blend." }
+    },
+    {
+      "code": "503", "draw": "convexity", "joints": ["FW"], "needs": ["b"],
+      "name": { "pt": "Convexidade excessiva", "en": "Excessive convexity" },
+      "iso": {
+        "B": [ { "base": 1, "kb": 0.1, "cap": 3 } ],
+        "C": [ { "base": 1, "kb": 0.15, "cap": 4 } ],
+        "D": [ { "base": 1, "kb": 0.25, "cap": 5 } ]
+      },
+      "aws": { "pt": "Por largura da face W: W ≤ 8 mm → 2 mm; 8 < W < 25 mm → 3 mm; W ≥ 25 mm → 5 mm.", "en": "By face width W: W ≤ 8 mm → 2 mm; 8 < W < 25 mm → 3 mm; W ≥ 25 mm → 5 mm." }
+    },
+    {
+      "code": "504", "draw": "penetration", "joints": ["BW"], "needs": ["root"],
+      "name": { "pt": "Excesso de penetração", "en": "Excess penetration" },
+      "iso": {
+        "B": [ { "maxT": 3, "base": 1, "kb": 0.1 }, { "base": 1, "kb": 0.3, "cap": 3 } ],
+        "C": [ { "maxT": 3, "base": 1, "kb": 0.3 }, { "base": 1, "kb": 0.6, "cap": 4 } ],
+        "D": [ { "maxT": 3, "base": 1, "kb": 0.6 }, { "base": 1, "kb": 1.0, "cap": 5 } ]
+      },
+      "aws": { "pt": "Sem valor geral na inspeção visual: seguir WPS / contrato.", "en": "No general visual limit: follow WPS / contract." }
+    },
+    {
+      "code": "2017", "draw": "porosity", "joints": ["BW", "FW"], "needs": [],
+      "name": { "pt": "Porosidade superficial (grupo 201)", "en": "Surface pore (group 201)" },
+      "iso": {
+        "B": [ { "np": true } ],
+        "C": [ { "maxT": 3, "np": true }, { "kt": 0.2, "cap": 2 } ],
+        "D": [ { "maxT": 3, "kt": 0.3 }, { "kt": 0.3, "cap": 3 } ]
+      },
+      "isoNote": { "pt": "Valor = diâmetro máx. de um poro isolado (calculado sobre a espessura s, ou a garganta a em filetes).", "en": "Value = max diameter of a single pore (based on thickness s, or throat a for fillets)." },
+      "aws": { "pt": "Topo com penetração total transversal à tração: sem porosidade tubular visível. Outros casos: soma dos poros tubulares ≥ 1 mm não passa 10 mm em 25 mm nem 19 mm em 300 mm.", "en": "CJP butt welds transverse to tension: no visible piping porosity. Others: sum of piping pores ≥ 1 mm must not exceed 10 mm in 25 mm nor 19 mm in 300 mm." }
+    },
+    {
+      "code": "402", "draw": "lack-penetration", "joints": ["BW"], "needs": [],
+      "name": { "pt": "Falta de penetração", "en": "Incomplete penetration" },
+      "iso": {
+        "B": [ { "np": true } ],
+        "C": [ { "kt": 0.1, "cap": 1.5, "short": true } ],
+        "D": [ { "kt": 0.2, "cap": 2, "short": true } ]
+      },
+      "isoNote": { "pt": "Raiz de junta soldada por um só lado (4021): em B e C não é permitida.", "en": "Root of single-side butt welds (4021): not permitted at levels B and C." },
+      "aws": { "pt": "Em juntas de penetração total (CJP) não é permitida.", "en": "Not permitted in complete joint penetration (CJP) welds." }
+    },
+    {
+      "code": "507", "draw": "misalignment", "joints": ["BW"], "needs": [],
+      "name": { "pt": "Desalinhamento linear", "en": "Linear misalignment" },
+      "iso": {
+        "B": [ { "maxT": 3, "base": 0.2, "kt": 0.1 }, { "kt": 0.1, "cap": 3 } ],
+        "C": [ { "maxT": 3, "base": 0.2, "kt": 0.15 }, { "kt": 0.15, "cap": 4 } ],
+        "D": [ { "maxT": 3, "base": 0.2, "kt": 0.25 }, { "kt": 0.25, "cap": 5 } ]
+      },
+      "isoNote": { "pt": "Chapas e soldaduras longitudinais. Juntas circunferenciais têm outra tabela.", "en": "Plates and longitudinal welds. Circumferential joints use a different table." },
+      "aws": { "pt": "Máx. 10% da espessura da peça mais fina, sem passar 3 mm.", "en": "Max 10% of the thinner part thickness, not exceeding 3 mm." }
+    }
+  ]
+}

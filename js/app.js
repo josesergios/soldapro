@@ -1,0 +1,154 @@
+import { t, prefs, setPref, $ } from './core.js';
+import { icon } from './icons.js';
+import * as store from './store.js';
+import { home, more } from './views/home.js';
+import { calcView } from './views/calc.js';
+import { presets } from './views/presets.js';
+import { decoderView } from './views/decoder.js';
+import { positions } from './views/positions.js';
+import { criteria, defects } from './views/quality.js';
+import { heat, glossary, notes, stopTicker } from './views/tools.js';
+import { library, grind, relatedNorms } from './views/library.js';
+import { reader } from './views/reader.js';
+import { qual, preheatView, consume } from './views/extra.js';
+import { equiv } from './views/equiv.js';
+import { cost } from './views/cost.js';
+import { jobs } from './views/jobs.js';
+
+// "Colinha": the ISO ↔ AWS table in a sheet over whatever screen is open.
+const sheet = $('#sheet');
+$('#cheat').innerHTML = icon('equiv');
+$('#cheat').addEventListener('click', () => {
+  if (!db) return;
+  $('#sheet-title').textContent = t('Colinha ISO ↔ AWS', 'ISO ↔ AWS cheat sheet');
+  $('#sheet-x').setAttribute('aria-label', t('Fechar', 'Close'));
+  $('#sheet-body').replaceChildren();
+  const body = document.createElement('div');
+  $('#sheet-body').append(body);
+  equiv(body, db);
+  sheet.showModal();
+});
+$('#sheet-x').addEventListener('click', () => sheet.close());
+sheet.addEventListener('click', (ev) => {
+  if (ev.target === sheet || ev.target.closest('#sheet-body a')) sheet.close();
+});
+window.addEventListener('hashchange', () => sheet.open && sheet.close());
+
+const ROUTES = {
+  '': [home, ['SoldaPro', 'SoldaPro']],
+  calc: [calcView, ['Calcular', 'Calculate']],
+  presets: [presets, ['Presets de Oficina', 'Shop Presets']],
+  decoder: [decoderView, ['Rótulos de Consumíveis', 'Consumable Labels']],
+  positions: [positions, ['Posições e Sentido', 'Positions & Travel']],
+  cost: [cost, ['Custo de Soldagem', 'Welding Cost']],
+  jobs: [jobs, ['Obras e Registos', 'Jobs & Logs']],
+  equiv: [equiv, ['Equivalências ISO ↔ AWS', 'ISO ↔ AWS Equivalences']],
+  grind: [grind, ['Rebarbar ou não?', 'Grind or not?']],
+  norms: [library, ['Normas', 'Standards']],
+  read: [reader, ['Ler norma', 'Read standard']],
+  qual: [qual, ['Prova de Soldador', 'Welder Test']],
+  criteria: [criteria, ['Critérios de Aceitação', 'Acceptance Criteria']],
+  defects: [defects, ['Guia de Defeitos', 'Defect Guide']],
+  preheat: [preheatView, ['Pré-aquecimento', 'Preheat']],
+  heat: [heat, ['Aporte Térmico', 'Heat Input']],
+  consume: [consume, ['Consumo de Arame e Gás', 'Wire & Gas Consumption']],
+  glossary: [glossary, ['Glossário', 'Glossary']],
+  notes: [notes, ['Minhas Notas', 'My Notes']],
+  more: [more, ['Mais', 'More']],
+};
+
+// Standards that each screen relies on, shown at the bottom so a PDF can be attached to each one.
+const REFS = {
+  calc: ['iso14175', 'iso9692', 'iso4063'],
+  presets: ['iso15609', 'iso15614', 'iso4063'],
+  decoder: ['iso2560', 'iso14341', 'iso17632', 'iso636', 'awsa5'],
+  positions: ['iso6947', 'awsd11', 'iso9606-1'],
+  jobs: ['iso3834', 'iso17637', 'iso9606-1'],
+  equiv: ['iso6947', 'awsd11', 'iso9606-1', 'iso9606-2'],
+  grind: ['iso5817', 'iso17637'],
+  qual: ['iso9606-1', 'iso9606-2', 'iso6947', 'iso5817', 'iso17637'],
+  criteria: ['iso5817', 'iso10042', 'iso6520', 'awsd11', 'en1090', 'iso17637'],
+  defects: ['iso6520', 'iso5817', 'iso17637'],
+  preheat: ['en1011', 'iso13916'],
+  heat: ['en1011'],
+  consume: ['iso9692', 'iso14175'],
+  glossary: ['iso4063', 'iso6947', 'iso2553', 'awsa30'],
+};
+
+const NAV = [
+  ['', 'home', ['Início', 'Home']],
+  ['calc', 'calc', ['Calcular', 'Calculate']],
+  ['presets', 'presets', ['Presets', 'Presets']],
+  ['positions', 'positions', ['Posições', 'Positions']],
+  ['more', 'more', ['Mais', 'More']],
+];
+
+let db;
+
+async function load() {
+  const names = ['presets_campo', 'consumables', 'positions', 'acceptance_criteria', 'defects', 'glossary', 'standards', 'grinding', 'equivalence'];
+  const [p, c, pos, crit, def, glo, std, grd, eqv] = await Promise.all(
+    names.map(async (n) => {
+      const res = await fetch(`./seed_data/${n}.json`);
+      if (!res.ok) throw new Error(`${n}: ${res.status}`);
+      return res.json();
+    }),
+  );
+  return {
+    presets: p.presets, families: c.families, positions: pos.positions, weaves: pos.weaves, criteria: crit, defects: def.defects,
+    terms: glo.terms, baseStandards: std.standards, standards: std.standards, standardsNote: std.disclaimer, grinding: grd, equivalence: eqv,
+  };
+}
+
+/** Routes from older versions (bookmarks, the installed app's last screen). */
+function route() {
+  let [name = '', ...args] = location.hash.replace(/^#\/?/, '').split('/');
+  if (name === 'calc' && args[0] === 'presets') [name, args] = ['presets', args.slice(1)];
+  if (name === 'assistant') name = 'calc';
+  return [ROUTES[name] ? name : '', args.map(decodeURIComponent)];
+}
+
+async function render({ keepScroll = false } = {}) {
+  const [name, args] = route();
+  const [view, title] = ROUTES[name];
+  const y = window.scrollY;
+  stopTicker();
+  try { db.custom = await store.all('presets'); } catch { db.custom = []; }
+  try { db.docs = new Set(await store.keys('docs')); } catch { db.docs = new Set(); }
+  // Built-in summaries the user did not hide, after the user's own standards.
+  let own = [];
+  try { own = (await store.all('norms')).sort((x, y) => y.updated - x.updated); } catch { /* storage blocked */ }
+  db.standards = [...own, ...db.baseStandards.filter((s) => !(prefs.hidden || []).includes(s.id))];
+  db.allPresets = [...db.custom.sort((a, b) => b.updated - a.updated), ...db.presets];
+  document.documentElement.lang = prefs.lang === 'en' ? 'en' : 'pt';
+  $('#title').textContent = t(title);
+  $('#lang').textContent = prefs.lang === 'pt' ? 'EN' : 'PT';
+  $('#cheat').setAttribute('aria-label', t('Colinha ISO ↔ AWS', 'ISO ↔ AWS cheat sheet'));
+  $('#nav').innerHTML = NAV.map(([r, ico, label]) =>
+    `<a href="#/${r}" ${r === name ? 'aria-current="page"' : ''}>${icon(ico)}${t(label)}</a>`).join('');
+
+  // A fresh container per render, so old listeners never pile up.
+  const el = document.createElement('div');
+  $('#main').replaceChildren(el);
+  await view(el, db, args, () => render({ keepScroll: true }));
+  if (REFS[name] && !(name === 'presets' && args[0])) el.insertAdjacentHTML('beforeend', relatedNorms(db, REFS[name]));
+  window.scrollTo(0, keepScroll ? y : 0);
+}
+
+$('#lang').addEventListener('click', () => {
+  setPref('lang', prefs.lang === 'pt' ? 'en' : 'pt');
+  render({ keepScroll: true });
+});
+window.addEventListener('hashchange', () => render());
+
+load()
+  .then((data) => {
+    db = data;
+    return render();
+  })
+  .catch((err) => {
+    console.error(err);
+    $('#main').innerHTML = '<p class="warn">Não foi possível carregar os dados. / Could not load data.</p>';
+  });
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW', e));

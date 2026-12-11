@@ -1,0 +1,258 @@
+{
+  "version": 1,
+  "positions": [
+    {
+      "tab": "BW",
+      "iso": "PA",
+      "aws": "1G",
+      "draw": "flat",
+      "name": {
+        "pt": "Plana / ao baixo",
+        "en": "Flat"
+      },
+      "angles": "90°",
+      "weave": [
+        "circle",
+        "moon"
+      ]
+    },
+    {
+      "tab": "BW",
+      "iso": "PC",
+      "aws": "2G",
+      "draw": "horizontal",
+      "name": {
+        "pt": "Horizontal",
+        "en": "Horizontal"
+      },
+      "angles": "45° / 90° / 0°",
+      "weave": [
+        "spiral"
+      ]
+    },
+    {
+      "tab": "BW",
+      "iso": "PE",
+      "aws": "4G",
+      "draw": "overhead",
+      "name": {
+        "pt": "Sobre-cabeça (topo)",
+        "en": "Overhead groove"
+      },
+      "angles": "90°",
+      "weave": [
+        "moon"
+      ]
+    },
+    {
+      "tab": "BW",
+      "iso": "PF",
+      "aws": "3G ↑",
+      "draw": "vertical",
+      "name": {
+        "pt": "Vertical ascendente",
+        "en": "Vertical up"
+      },
+      "angles": "90° (+5–10°)",
+      "weave": [
+        "moon",
+        "triangle",
+        "zigzag"
+      ]
+    },
+    {
+      "tab": "BW",
+      "iso": "PG",
+      "aws": "3G ↓",
+      "draw": "vertical",
+      "name": {
+        "pt": "Vertical descendente",
+        "en": "Vertical down"
+      },
+      "angles": "WPS",
+      "weave": [
+        "zigzag"
+      ]
+    },
+    {
+      "tab": "FW",
+      "iso": "PA",
+      "aws": "1F",
+      "draw": "trough",
+      "name": {
+        "pt": "Filete ao baixo",
+        "en": "Flat fillet"
+      },
+      "angles": "90°",
+      "weave": [
+        "circle",
+        "moon"
+      ]
+    },
+    {
+      "tab": "FW",
+      "iso": "PB",
+      "aws": "2F",
+      "draw": "fillet",
+      "name": {
+        "pt": "Ângulo horizontal",
+        "en": "Horizontal fillet"
+      },
+      "angles": "45° / 90° / 0°",
+      "weave": [
+        "spiral"
+      ]
+    },
+    {
+      "tab": "FW",
+      "iso": "PD",
+      "aws": "4F",
+      "draw": "overhead-fillet",
+      "name": {
+        "pt": "Filete sobre-cabeça",
+        "en": "Overhead fillet"
+      },
+      "angles": "45°",
+      "weave": [
+        "moon"
+      ]
+    },
+    {
+      "tab": "FW",
+      "iso": "PF",
+      "aws": "3F ↑",
+      "draw": "vertical-fillet",
+      "name": {
+        "pt": "Filete vertical ascendente",
+        "en": "Vertical up fillet"
+      },
+      "angles": "45° / 90°",
+      "weave": [
+        "triangle",
+        "moon",
+        "zigzag"
+      ]
+    },
+    {
+      "tab": "FW",
+      "iso": "PG",
+      "aws": "3F ↓",
+      "draw": "vertical-fillet",
+      "name": {
+        "pt": "Filete vertical descendente",
+        "en": "Vertical down fillet"
+      },
+      "angles": "WPS",
+      "weave": [
+        "zigzag"
+      ]
+    },
+    {
+      "tab": "PIPE",
+      "iso": "PA",
+      "aws": "1G",
+      "draw": "pipe-rolled",
+      "name": {
+        "pt": "Tubo a rodar, soldadura no topo",
+        "en": "Rolled pipe, weld on top"
+      },
+      "angles": "90°",
+      "weave": [
+        "moon"
+      ]
+    },
+    {
+      "tab": "PIPE",
+      "iso": "PC",
+      "aws": "2G",
+      "draw": "pipe-vertical",
+      "name": {
+        "pt": "Tubo vertical fixo, junta horizontal",
+        "en": "Fixed vertical pipe, horizontal joint"
+      },
+      "angles": "45° / 90° / 0°",
+      "weave": [
+        "spiral"
+      ]
+    },
+    {
+      "tab": "PIPE",
+      "iso": "PH",
+      "aws": "5G ↑",
+      "draw": "pipe-fixed",
+      "name": {
+        "pt": "Tubo horizontal fixo, a subir",
+        "en": "Fixed horizontal pipe, uphill"
+      },
+      "angles": "90° (+5–10°)",
+      "weave": [
+        "moon",
+        "triangle"
+      ]
+    },
+    {
+      "tab": "PIPE",
+      "iso": "PJ",
+      "aws": "5G ↓",
+      "draw": "pipe-fixed",
+      "name": {
+        "pt": "Tubo horizontal fixo, a descer",
+        "en": "Fixed horizontal pipe, downhill"
+      },
+      "angles": "WPS",
+      "weave": [
+        "zigzag"
+      ]
+    },
+    {
+      "tab": "PIPE",
+      "iso": "H-L045",
+      "aws": "6G ↑",
+      "draw": "pipe-45",
+      "name": {
+        "pt": "Tubo fixo a 45°, a subir",
+        "en": "Fixed pipe at 45°, uphill"
+      },
+      "angles": "—",
+      "weave": [
+        "moon"
+      ]
+    },
+    {
+      "tab": "PIPE",
+      "iso": "J-L045",
+      "aws": "6G ↓",
+      "draw": "pipe-45",
+      "name": {
+        "pt": "Tubo fixo a 45°, a descer",
+        "en": "Fixed pipe at 45°, downhill"
+      },
+      "angles": "—",
+      "weave": [
+        "moon"
+      ]
+    }
+  ],
+  "weaves": {
+    "circle": {
+      "pt": "Circular contínuo",
+      "en": "Continuous circles"
+    },
+    "spiral": {
+      "pt": "Espirais / loops",
+      "en": "Spirals / loops"
+    },
+    "zigzag": {
+      "pt": "Zigue-zague",
+      "en": "Zig-zag"
+    },
+    "moon": {
+      "pt": "Meia-lua",
+      "en": "Half-moon"
+    },
+    "triangle": {
+      "pt": "Triângulo",
+      "en": "Triangle"
+    }
+  }
+}

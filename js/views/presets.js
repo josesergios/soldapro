@@ -1,0 +1,166 @@
+// Bench presets: built-in field data plus the user's own, with favourites.
+import { t, esc, $, chips, onChips, prefs, setPref, handToggle, dirLabel, jointFigure, techniqueOf, posBadges, colorize, posKey } from '../core.js';
+import { travel, mirror, aws, posLabel } from '../calc.js';
+import { icon } from '../icons.js';
+import * as store from '../store.js';
+import { compress } from './tools.js';
+
+const filter = { process: 'all', position: 'all' };
+const PROCESSES = ['111', '135', '136', '138', '141'];
+const POSITIONS = ['PA', 'PB', 'PC', 'PD', 'PE', 'PF', 'PH'];
+
+export const isFav = (id) => (prefs.favs || []).includes(id);
+const toggleFav = (id) => setPref('favs', isFav(id) ? prefs.favs.filter((x) => x !== id) : [...(prefs.favs || []), id]);
+
+const grindTip = (p) =>
+  p.process.some((x) => x === '111' || x === '136')
+    ? t('Entre passes: picar e escovar toda a escória.', 'Between passes: chip and brush off all slag.')
+    : p.process.includes('141')
+      ? t('Entre passes: escova de inox; rebarbar só defeitos.', 'Between passes: stainless brush; grind defects only.')
+      : t('Entre passes: escovar os silicatos; rebarbar só se o cordão ficar convexo.', 'Between passes: brush silicates; grind only if the bead is convex.');
+
+export function presetCard(p, open) {
+  const pos = p.position;
+  const dir = mirror(p.direction, prefs.hand);
+  const hybrid = p.process.length > 1;
+  const figure = (direction, heading) => jointFigure({ position: pos, joint: p.joint, direction, technique: techniqueOf(direction) }, heading);
+  const pictures = !pos ? ''
+    : dir ? figure(dir)
+    : p.process.map((proc) => figure(travel({ process: proc, position: pos, hand: prefs.hand }).direction, hybrid ? proc : '')).join('');
+  const passes = p.passes
+    .filter((s) => s.wfs || s.volts || s.amps || s.diameter || t(s.name))
+    .map((s) => `<tr><td>${esc(t(s.name))}${s.process ? ` <span class="tag">${esc(s.process)}</span>` : ''}${s.diameter ? ` <span class="tag">Ø ${esc(s.diameter)}</span>` : ''}${s.note ? `<small>${esc(t(s.note))}</small>` : ''}</td>
+      <td class="num">${[s.wfs && `<b>${esc(s.wfs)}</b> m/min`, s.volts && `<b>${esc(s.volts)}</b> V`, s.amps && `<b>${esc(s.amps)}</b> A`].filter(Boolean).join('<br>')}</td></tr>`)
+    .join('');
+  const fav = isFav(p.id);
+  return `
+    <details class="card preset" ${open ? 'open' : ''}>
+      <summary>${fav ? '<span class="star">★</span>' : ''}<span class="badge">${esc(p.process.join('+'))}</span>${pos ? posBadges(pos, p.joint) : `<span class="badge ghost">${t('Geral', 'General')}</span>`}${p.joint ? `<span class="badge ghost">${p.joint}</span>` : ''}${p.custom ? `<span class="badge ok">${t('Meu', 'Mine')}</span>` : ''}<strong>${esc(t(p.title))}</strong></summary>
+      ${pictures}
+      ${passes ? `<table>${passes}</table>` : ''}
+      ${p.gasFlow ? `<p>${t('Gás', 'Gas')}: <b>${esc(p.gasFlow)} L/min</b></p>` : ''}
+      ${p.technique ? `<p class="pre">${esc(t(p.technique))}</p>` : ''}
+      ${dir ? `<p>➡️ ${t('Avanço anotado', 'Recorded travel')}: <b>${dirLabel(dir)}</b></p>` : ''}
+      ${!dir && pos && !hybrid ? `<p>➡️ ${t('Sentido pela regra de ouro', 'Golden-rule travel')}: <b>${dirLabel(travel({ process: p.process[0], position: pos, hand: prefs.hand }).direction)}</b></p>` : ''}
+      ${p.note ? `<p class="warn">${esc(t(p.note))}</p>` : ''}
+      ${p.process.includes('111') && !p.custom ? '<p class="muted">CC+ · E42 4 B 42 H5 / E7018 H4 R</p>' : ''}
+      <p class="rule">${grindTip(p)} <a href="#/grind">${t('Guia', 'Guide')}</a></p>
+      ${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(t(p.title))}">` : ''}
+      <div class="row">
+        <button type="button" class="btn secondary fav" data-fav="${esc(p.id)}" aria-pressed="${fav}">${icon('star')} ${fav ? t('Favorito', 'Favourite') : t('Favoritar', 'Add favourite')}</button>
+        ${p.custom ? `<a class="btn secondary" href="#/presets/edit/${esc(p.id)}">${t('Editar', 'Edit')}</a>
+        <button type="button" class="btn secondary" data-del="${esc(p.id)}">${t('Apagar', 'Delete')}</button>` : ''}
+      </div>
+    </details>`;
+}
+
+function bindCards(el, rerender) {
+  el.addEventListener('click', async (ev) => {
+    const fav = ev.target.closest('[data-fav]');
+    const del = ev.target.closest('[data-del]');
+    if (fav) {
+      toggleFav(fav.dataset.fav);
+      rerender();
+    } else if (del && confirm(t('Apagar este preset?', 'Delete this preset?'))) {
+      await store.remove('presets', del.dataset.del);
+      setPref('favs', (prefs.favs || []).filter((x) => x !== del.dataset.del));
+      location.hash = '#/presets';
+    }
+  });
+}
+
+function list(el, db, rerender) {
+  const all = db.allPresets;
+  const shown = all
+    .filter((p) => (filter.process === 'all' || p.process.includes(filter.process)) && (filter.position === 'all' || p.position === filter.position || p.position === null))
+    .sort((a, b) => isFav(b.id) - isFav(a.id));
+  const label = [filter.process === 'all' ? t('todos os processos', 'all processes') : filter.process, filter.position === 'all' ? t('todas as posições', 'all positions') : posLabel(filter.position)].join(' · ');
+  el.innerHTML = `<div id="p">
+    ${posKey()}
+    <a class="btn" href="#/presets/edit/new">+ ${t('Novo preset', 'New preset')}</a>
+    <details class="card filters"><summary>${t('Filtro', 'Filter')}: ${colorize(esc(label))}</summary>
+      ${chips('process', [['all', t('Todos', 'All')], ...PROCESSES.map((p) => [p, p])], filter.process)}
+      ${chips('position', [['all', t('Todas', 'All')], ...POSITIONS.map((p) => [p, `${p}<small class="aws">${aws(p)}</small>`])], filter.position)}
+    </details>
+    ${handToggle()}
+    ${shown.length ? shown.map((p) => presetCard(p, false)).join('') : `<p class="muted">${t('Sem preset para este filtro.', 'No preset for this filter.')}</p>`}
+    <p class="muted">${t('Valores testados em bancada. Cada máquina responde de forma diferente: ajuste num retalho primeiro.', 'Bench-tested values. Every machine differs: set up on scrap first.')}</p></div>`;
+  onChips($('#p', el), (name, v) => {
+    if (name === 'hand') setPref('hand', v);
+    else filter[name] = v;
+    rerender();
+  });
+  bindCards(el, rerender);
+}
+
+const passRow = (s = {}) => `<div class="pass">
+  <input name="pname" maxlength="100" placeholder="${t('Passe (ex.: Raiz)', 'Pass (e.g. Root)')}" value="${esc(s.name ? t(s.name) : '')}" aria-label="${t('Nome do passe', 'Pass name')}">
+  <button type="button" class="icon-btn" data-rm aria-label="${t('Remover passe', 'Remove pass')}">✕</button>
+  <div class="row4">${[['wfs', 'm/min'], ['volts', 'V'], ['amps', 'A'], ['diameter', 'Ø mm']]
+    .map(([k, ph]) => `<input name="${k}" maxlength="20" inputmode="decimal" placeholder="${ph}" value="${esc(s[k])}" aria-label="${ph}">`).join('')}</div>
+</div>`;
+
+async function form(el, db, id) {
+  const editing = id === 'new' ? null : db.custom.find((p) => p.id === id);
+  const draft = { process: editing?.process[0] || '135', joint: editing?.joint || '', position: editing?.position || '' };
+  el.innerHTML = `<form class="card" id="pf">
+    <h2>${editing ? t('Editar preset', 'Edit preset') : t('Novo preset', 'New preset')}</h2>
+    <h3>${t('Processo', 'Process')}</h3>${chips('process', [...PROCESSES, '131'].map((p) => [p, p]), draft.process)}
+    <h3>${t('Junta', 'Joint')}</h3>${chips('joint', [['', t('Nenhuma', 'None')], ['BW', 'BW'], ['FW', 'FW']], draft.joint)}
+    <h3>${t('Posição', 'Position')}</h3>${chips('position', [['', t('Geral', 'General')], ...POSITIONS.map((p) => [p, `${p}<small class="aws">${aws(p)}</small>`])], draft.position)}
+    <label class="field">${t('Título', 'Title')} <input type="text" name="title" required maxlength="200" value="${esc(editing ? t(editing.title) : '')}" placeholder="${t('Ex.: Estrutura 8 mm obra X', 'E.g. 8 mm frame job X')}"></label>
+    <label class="field">${t('Gás (L/min)', 'Gas (L/min)')} <input type="text" name="gas" maxlength="20" inputmode="decimal" value="${esc(editing?.gasFlow)}"></label>
+    <h3>${t('Passes', 'Passes')}</h3>
+    <div id="passes">${(editing?.passes.length ? editing.passes : [{}]).map(passRow).join('')}</div>
+    <button type="button" class="btn secondary" id="addp">+ ${t('Passe', 'Pass')}</button>
+    <label class="field">${t('Técnica e observações', 'Technique and remarks')} <textarea name="tech" rows="3" maxlength="2000">${esc(editing?.technique ? t(editing.technique) : '')}</textarea></label>
+    <label class="field">${t('Foto do cordão', 'Bead photo')} <input type="file" name="photo" accept="image/*"></label>
+    ${editing?.photo ? `<label class="check"><input type="checkbox" name="nophoto"> <span>${t('Remover foto atual', 'Remove current photo')}</span></label>` : ''}
+    <p class="warn" id="err" hidden></p>
+    <button class="btn">${t('Guardar', 'Save')}</button>
+    <a class="btn secondary" href="#/presets${editing ? `/${esc(editing.id)}` : ''}">${t('Cancelar', 'Cancel')}</a>
+  </form>`;
+  const f = $('#pf', el);
+  // Chips here only mark the choice, so typed text is never lost to a re-render.
+  onChips(f, (name, v) => {
+    draft[name] = v;
+    f.querySelectorAll(`[data-chips="${name}"] .chip`).forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.v === v)));
+  });
+  $('#addp', el).addEventListener('click', () => $('#passes', el).insertAdjacentHTML('beforeend', passRow()));
+  $('#passes', el).addEventListener('click', (ev) => ev.target.closest('[data-rm]')?.closest('.pass').remove());
+  f.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    try {
+      const both = (s) => (s.trim() ? { pt: s.trim(), en: s.trim() } : undefined);
+      const passes = [...f.querySelectorAll('.pass')].map((row) => {
+        const v = (n) => row.querySelector(`[name="${n}"]`).value.trim();
+        return { name: both(v('pname')) || { pt: '', en: '' }, wfs: v('wfs'), volts: v('volts'), amps: v('amps'), diameter: v('diameter') };
+      }).filter((s) => s.name.pt || s.wfs || s.volts || s.amps || s.diameter);
+      const file = f.elements.photo.files[0];
+      let photo = f.elements.nophoto?.checked ? null : editing?.photo || null;
+      if (file) photo = await compress(file);
+      const preset = store.cleanPreset({
+        id: editing?.id || store.newId(), process: [draft.process], joint: draft.joint, position: draft.position,
+        title: both(f.elements.title.value), technique: both(f.elements.tech.value), gasFlow: f.elements.gas.value.trim(), passes, photo,
+      });
+      await store.put('presets', preset);
+      location.hash = `#/presets/${preset.id}`;
+    } catch {
+      const err = $('#err', el);
+      err.hidden = false;
+      err.textContent = t('Não foi possível guardar. Verifique a foto e o espaço livre.', 'Could not save. Check the photo and free space.');
+    }
+  });
+}
+
+export async function presets(el, db, [id, editId], rerender) {
+  if (id === 'edit') return form(el, db, editId);
+  const one = id && db.allPresets.find((p) => p.id === id);
+  if (!one) return list(el, db, rerender);
+  el.innerHTML = `<a class="btn secondary" href="#/presets">← ${t('Ver todos os presets', 'All presets')}</a><div id="h">${handToggle()}</div>${presetCard(one, true)}`;
+  onChips($('#h', el), (name, v) => {
+    setPref('hand', v);
+    rerender();
+  });
+  bindCards(el, rerender);
+}

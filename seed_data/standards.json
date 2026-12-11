@@ -1,0 +1,1352 @@
+{
+  "version": 1,
+  "disclaimer": {
+    "pt": "Resumos escritos para consulta rápida, não conferidos com o texto oficial. As normas são revistas: use sempre a edição em vigor indicada no contrato ou na WPS.",
+    "en": "Quick-reference summaries, not checked against the official text. Standards are revised: always use the edition named in the contract or WPS."
+  },
+  "standards": [
+    {
+      "id": "iso4063",
+      "code": "EN ISO 4063",
+      "org": "ISO",
+      "cat": "base",
+      "app": "#/glossary",
+      "title": {
+        "pt": "Processos de soldadura — números de referência",
+        "en": "Welding processes — reference numbers"
+      },
+      "summary": {
+        "pt": "Dá o número de cada processo, usado em WPS, certificados e desenhos.",
+        "en": "Gives each process its number, used on WPS, certificates and drawings."
+      },
+      "points": {
+        "pt": [
+          "111 elétrodo revestido · 114 tubular autoprotegido · 121 arco submerso",
+          "131 MIG · 135 MAG fio sólido · 136 MAG tubular com fluxo · 138 MAG metal cored",
+          "141 TIG · 15 plasma · 311 oxiacetilénica"
+        ],
+        "en": [
+          "111 covered electrode · 114 self-shielded cored · 121 submerged arc",
+          "131 MIG · 135 MAG solid · 136 MAG flux cored · 138 MAG metal cored",
+          "141 TIG · 15 plasma · 311 oxy-acetylene"
+        ]
+      },
+      "use": {
+        "pt": "Para ler qualquer WPS ou certificado.",
+        "en": "To read any WPS or certificate."
+      },
+      "edition": "2023"
+    },
+    {
+      "id": "iso6947",
+      "code": "EN ISO 6947",
+      "org": "ISO",
+      "cat": "base",
+      "app": "#/positions",
+      "title": {
+        "pt": "Posições de soldadura",
+        "en": "Welding positions"
+      },
+      "summary": {
+        "pt": "Define as posições PA a PJ e as posições inclinadas de tubos.",
+        "en": "Defines positions PA to PJ and inclined pipe positions."
+      },
+      "points": {
+        "pt": [
+          "PA plana · PB ângulo horizontal · PC horizontal · PD ângulo sobre-cabeça · PE sobre-cabeça",
+          "PF vertical ascendente · PG vertical descendente",
+          "PH tubo fixo a subir · PJ tubo fixo a descer · H-L045 / J-L045 tubo a 45°"
+        ],
+        "en": [
+          "PA flat · PB horizontal fillet · PC horizontal · PD overhead fillet · PE overhead",
+          "PF vertical up · PG vertical down",
+          "PH fixed pipe uphill · PJ fixed pipe downhill · H-L045 / J-L045 pipe at 45°"
+        ]
+      },
+      "use": {
+        "pt": "Para saber em que posição é a prova ou o trabalho.",
+        "en": "To know the test or job position."
+      },
+      "edition": "2019"
+    },
+    {
+      "id": "iso2553",
+      "code": "EN ISO 2553",
+      "org": "ISO",
+      "cat": "base",
+      "title": {
+        "pt": "Símbolos de soldadura nos desenhos",
+        "en": "Welding symbols on drawings"
+      },
+      "summary": {
+        "pt": "Como ler o símbolo de solda no desenho: tipo de junta, medida, lado e acabamento.",
+        "en": "How to read the weld symbol: joint type, size, side and finish."
+      },
+      "points": {
+        "pt": [
+          "Seta + linha de referência; linha tracejada indica o outro lado (sistema A)",
+          "«a5» = garganta 5 mm; «z7» = perna 7 mm",
+          "Bandeira = soldar em obra; círculo = toda a volta",
+          "O sistema americano (AWS A2.4) põe o lado da seta de forma diferente: atenção a desenhos dos EUA"
+        ],
+        "en": [
+          "Arrow + reference line; dashed line marks the other side (system A)",
+          "'a5' = 5 mm throat; 'z7' = 7 mm leg",
+          "Flag = site weld; circle = all around",
+          "The US system (AWS A2.4) places arrow side differently: watch US drawings"
+        ]
+      },
+      "use": {
+        "pt": "Sempre que trabalha por desenho.",
+        "en": "Whenever you work from drawings."
+      },
+      "edition": "2019"
+    },
+    {
+      "id": "awsa24",
+      "code": "AWS A2.4",
+      "org": "AWS",
+      "cat": "base",
+      "title": {
+        "pt": "Símbolos de soldadura (sistema americano)",
+        "en": "Standard symbols for welding"
+      },
+      "summary": {
+        "pt": "Símbolos de solda e de ensaios não destrutivos usados em desenhos dos EUA.",
+        "en": "Weld and NDT symbols used on US drawings."
+      },
+      "points": {
+        "pt": [
+          "Símbolo por baixo da linha = lado da seta; por cima = outro lado",
+          "Medida do filete normalmente é a perna (leg), não a garganta",
+          "Cauda da seta leva o processo ou a WPS"
+        ],
+        "en": [
+          "Symbol below the line = arrow side; above = other side",
+          "Fillet size is normally the leg, not the throat",
+          "The tail carries process or WPS reference"
+        ]
+      },
+      "use": {
+        "pt": "Em projetos que seguem AWS D1.1 ou desenhos americanos.",
+        "en": "On AWS D1.1 projects or US drawings."
+      }
+    },
+    {
+      "id": "awsa30",
+      "code": "AWS A3.0",
+      "org": "AWS",
+      "cat": "base",
+      "app": "#/glossary",
+      "title": {
+        "pt": "Termos e definições de soldadura",
+        "en": "Welding terms and definitions"
+      },
+      "summary": {
+        "pt": "O dicionário oficial de termos de soldadura em inglês.",
+        "en": "The official dictionary of welding terms in English."
+      },
+      "points": {
+        "pt": [
+          "Define termos como groove weld, fillet weld, root, toe, face, throat, leg",
+          "Útil para traduzir WPS e relatórios em inglês"
+        ],
+        "en": [
+          "Defines groove weld, fillet weld, root, toe, face, throat, leg",
+          "Useful to read English WPS and reports"
+        ]
+      },
+      "use": {
+        "pt": "Para entender documentos em inglês.",
+        "en": "To understand English documents."
+      }
+    },
+    {
+      "id": "iso6520",
+      "code": "EN ISO 6520-1",
+      "org": "ISO",
+      "cat": "quality",
+      "app": "#/defects",
+      "title": {
+        "pt": "Classificação das imperfeições",
+        "en": "Classification of imperfections"
+      },
+      "summary": {
+        "pt": "Dá um número a cada defeito, usado na ISO 5817 e nos relatórios.",
+        "en": "Numbers every imperfection, as used in ISO 5817 and reports."
+      },
+      "points": {
+        "pt": [
+          "1xx fissuras · 2xx cavidades e poros · 3xx inclusões sólidas",
+          "4xx falta de fusão e de penetração · 5xx forma e dimensão (501 mordedura, 502 reforço, 507 desalinhamento)",
+          "6xx diversos (salpicos, arco acidental)"
+        ],
+        "en": [
+          "1xx cracks · 2xx cavities and pores · 3xx solid inclusions",
+          "4xx lack of fusion and penetration · 5xx shape (501 undercut, 502 excess metal, 507 misalignment)",
+          "6xx miscellaneous (spatter, stray arc)"
+        ]
+      },
+      "use": {
+        "pt": "Para escrever e ler relatórios de inspeção.",
+        "en": "To write and read inspection reports."
+      }
+    },
+    {
+      "id": "iso5817",
+      "code": "EN ISO 5817",
+      "org": "ISO",
+      "cat": "quality",
+      "app": "#/criteria",
+      "title": {
+        "pt": "Níveis de qualidade das imperfeições — aço",
+        "en": "Quality levels for imperfections — steel"
+      },
+      "summary": {
+        "pt": "Limites de cada defeito para os níveis B (exigente), C (intermédio) e D (moderado).",
+        "en": "Limits for each imperfection at levels B (stringent), C (intermediate) and D (moderate)."
+      },
+      "points": {
+        "pt": [
+          "Aplica-se a aço, níquel, titânio e ligas, soldados por arco",
+          "O nível é escolhido pelo projeto (ex.: EN 1090-2 define-o pela classe de execução)",
+          "Não trata metalurgia: só o que se vê e mede"
+        ],
+        "en": [
+          "Covers arc-welded steel, nickel, titanium and alloys",
+          "The design picks the level (e.g. EN 1090-2 by execution class)",
+          "Does not cover metallurgy: only visible and measurable features"
+        ]
+      },
+      "use": {
+        "pt": "Para aceitar ou rejeitar uma solda; nas provas de soldador.",
+        "en": "To accept or reject welds; in welder tests."
+      },
+      "edition": "2023"
+    },
+    {
+      "id": "iso10042",
+      "code": "EN ISO 10042",
+      "org": "ISO",
+      "cat": "quality",
+      "title": {
+        "pt": "Níveis de qualidade — alumínio",
+        "en": "Quality levels — aluminium"
+      },
+      "summary": {
+        "pt": "O equivalente da ISO 5817 para alumínio e as suas ligas.",
+        "en": "The ISO 5817 equivalent for aluminium alloys."
+      },
+      "points": {
+        "pt": [
+          "Níveis B, C e D, com limites próprios do alumínio",
+          "Porosidade tem tratamento diferente do aço"
+        ],
+        "en": [
+          "Levels B, C and D with aluminium-specific limits",
+          "Porosity is treated differently from steel"
+        ]
+      },
+      "use": {
+        "pt": "Trabalhos e provas em alumínio.",
+        "en": "Aluminium jobs and tests."
+      }
+    },
+    {
+      "id": "iso17637",
+      "code": "EN ISO 17637",
+      "org": "ISO",
+      "cat": "inspection",
+      "title": {
+        "pt": "Ensaio visual de soldaduras",
+        "en": "Visual testing of welds"
+      },
+      "summary": {
+        "pt": "Como fazer a inspeção visual: luz, distância, ferramentas e o que registar.",
+        "en": "How to do visual inspection: light, distance, tools and records."
+      },
+      "points": {
+        "pt": [
+          "Iluminação mínima de 350 lx (recomendado 500 lx)",
+          "Olho a até 600 mm da superfície e ângulo de pelo menos 30°",
+          "Ferramentas: cantilhão, lupa, régua, espelho, lanterna",
+          "É o primeiro ensaio: sem visual aprovado, não se fazem os outros"
+        ],
+        "en": [
+          "Minimum 350 lx light (500 lx recommended)",
+          "Eye within 600 mm and at least 30° to the surface",
+          "Tools: weld gauge, magnifier, ruler, mirror, torch",
+          "It comes first: no other test without passing visual"
+        ]
+      },
+      "use": {
+        "pt": "Em todas as soldaduras e provas.",
+        "en": "On every weld and test."
+      }
+    },
+    {
+      "id": "iso9606-1",
+      "code": "EN ISO 9606-1",
+      "org": "ISO",
+      "cat": "qualification",
+      "app": "#/qual",
+      "title": {
+        "pt": "Qualificação de soldadores — aços",
+        "en": "Welder qualification — steels"
+      },
+      "summary": {
+        "pt": "A prova do soldador: o que é testado, o que fica qualificado e quanto tempo vale.",
+        "en": "The welder test: what is tested, what is covered and how long it lasts."
+      },
+      "points": {
+        "pt": [
+          "Variáveis: processo, chapa ou tubo, junta (BW/FW), grupo de material, consumível, espessura, diâmetro, posição",
+          "Aceitação visual pela ISO 5817 nível B, com algumas imperfeições em C",
+          "Confirmação a cada 6 meses pelo coordenador / empregador",
+          "Revalidação: nova prova a cada 3 anos, ensaios a cada 2 anos, ou contínua dentro de um sistema de qualidade"
+        ],
+        "en": [
+          "Variables: process, plate or pipe, joint (BW/FW), material group, consumable, thickness, diameter, position",
+          "Visual acceptance to ISO 5817 level B, some imperfections at C",
+          "Confirmed every 6 months by the coordinator / employer",
+          "Revalidation: retest every 3 years, tests every 2 years, or ongoing under a quality system"
+        ]
+      },
+      "use": {
+        "pt": "Antes de qualquer prova de soldador em aço.",
+        "en": "Before any steel welder test."
+      },
+      "edition": "2012"
+    },
+    {
+      "id": "iso9606-2",
+      "code": "EN ISO 9606-2",
+      "org": "ISO",
+      "cat": "qualification",
+      "title": {
+        "pt": "Qualificação de soldadores — alumínio",
+        "en": "Welder qualification — aluminium"
+      },
+      "summary": {
+        "pt": "A mesma lógica da 9606-1, para alumínio e ligas.",
+        "en": "Same logic as 9606-1, for aluminium alloys."
+      },
+      "points": {
+        "pt": [
+          "Grupos de material próprios do alumínio",
+          "Processos típicos: 131 MIG e 141 TIG"
+        ],
+        "en": [
+          "Aluminium material groups",
+          "Typical processes: 131 MIG and 141 TIG"
+        ]
+      },
+      "use": {
+        "pt": "Provas em alumínio.",
+        "en": "Aluminium welder tests."
+      }
+    },
+    {
+      "id": "iso14732",
+      "code": "EN ISO 14732",
+      "org": "ISO",
+      "cat": "qualification",
+      "title": {
+        "pt": "Qualificação de operadores de soldadura mecanizada e robôs",
+        "en": "Qualification of welding operators and robot setters"
+      },
+      "summary": {
+        "pt": "Para quem opera máquinas automáticas, robôs ou arco submerso, em vez da 9606.",
+        "en": "For operators of automatic machines, robots or SAW, instead of 9606."
+      },
+      "points": {
+        "pt": [
+          "Qualifica a pessoa a preparar e operar o equipamento",
+          "Pode ser feita com base numa WPQR ou num ensaio de produção"
+        ],
+        "en": [
+          "Qualifies the person to set up and run the equipment",
+          "Can be based on a WPQR or a production test"
+        ]
+      },
+      "use": {
+        "pt": "Quando trabalha com robô ou carro automático.",
+        "en": "When running robots or travel carriages."
+      }
+    },
+    {
+      "id": "iso15609",
+      "code": "EN ISO 15609-1",
+      "org": "ISO",
+      "cat": "procedure",
+      "title": {
+        "pt": "WPS / EPS — especificação do procedimento (arco)",
+        "en": "WPS — welding procedure specification (arc)"
+      },
+      "summary": {
+        "pt": "O que tem de constar numa WPS, a «receita» que o soldador segue.",
+        "en": "What a WPS must contain: the recipe the welder follows."
+      },
+      "points": {
+        "pt": [
+          "Processo, material base, espessuras e diâmetros",
+          "Junta, preparação, posição e sequência de passes",
+          "Consumível, gás e caudal, parâmetros (A, V, velocidade, aporte térmico)",
+          "Pré-aquecimento, temperatura entre passes e tratamento térmico"
+        ],
+        "en": [
+          "Process, base material, thicknesses and diameters",
+          "Joint, preparation, position and pass sequence",
+          "Consumable, gas and flow, settings (A, V, speed, heat input)",
+          "Preheat, interpass temperature and heat treatment"
+        ]
+      },
+      "use": {
+        "pt": "Sempre que existe WPS: ela manda nos parâmetros.",
+        "en": "Whenever a WPS exists: it rules the settings."
+      },
+      "edition": "2019"
+    },
+    {
+      "id": "iso15614",
+      "code": "EN ISO 15614-1",
+      "org": "ISO",
+      "cat": "procedure",
+      "title": {
+        "pt": "WPQR — qualificação do procedimento (aços e níquel)",
+        "en": "WPQR — procedure qualification (steels and nickel)"
+      },
+      "summary": {
+        "pt": "Como provar que uma WPS dá soldas boas, com provete e ensaios.",
+        "en": "How to prove a WPS produces sound welds with a test piece and tests."
+      },
+      "points": {
+        "pt": [
+          "Provete soldado e ensaiado: visual, END, tração, dobragem, impacto, dureza, macro",
+          "Nível 1 e nível 2 (mais exigente, com impacto e dureza)",
+          "O resultado define as gamas: espessuras, posições e materiais que a WPS cobre"
+        ],
+        "en": [
+          "Test piece welded and tested: visual, NDT, tensile, bend, impact, hardness, macro",
+          "Level 1 and level 2 (stricter, with impact and hardness)",
+          "Results define ranges: thickness, positions and materials the WPS covers"
+        ]
+      },
+      "use": {
+        "pt": "Quando a empresa qualifica um procedimento novo.",
+        "en": "When the company qualifies a new procedure."
+      },
+      "edition": "2017 + Amd 1:2019"
+    },
+    {
+      "id": "iso9692",
+      "code": "EN ISO 9692-1",
+      "org": "ISO",
+      "cat": "procedure",
+      "app": "#/consume",
+      "title": {
+        "pt": "Preparação de juntas — aço",
+        "en": "Joint preparation — steel"
+      },
+      "summary": {
+        "pt": "Formas de chanfro recomendadas por espessura e processo.",
+        "en": "Recommended bevel shapes by thickness and process."
+      },
+      "points": {
+        "pt": [
+          "Topo reto (I), V, Y, X (duplo V), U, e preparações para filetes",
+          "Dá ângulo do chanfro, folga e talão de referência",
+          "Valores de referência: a WPS pode pedir outros"
+        ],
+        "en": [
+          "Square (I), V, Y, X (double V), U, and fillet preparations",
+          "Gives bevel angle, gap and root face",
+          "Reference values: the WPS may differ"
+        ]
+      },
+      "use": {
+        "pt": "Ao preparar chanfros sem WPS detalhada.",
+        "en": "When preparing bevels without a detailed WPS."
+      }
+    },
+    {
+      "id": "iso3834",
+      "code": "EN ISO 3834",
+      "org": "ISO",
+      "cat": "structures",
+      "title": {
+        "pt": "Requisitos de qualidade para soldadura",
+        "en": "Quality requirements for welding"
+      },
+      "summary": {
+        "pt": "O sistema de qualidade da empresa que solda: pessoal, equipamento, WPS, inspeção e registos.",
+        "en": "The welding company's quality system: staff, equipment, WPS, inspection and records."
+      },
+      "points": {
+        "pt": [
+          "Parte 2 requisitos completos · parte 3 normais · parte 4 elementares",
+          "Exige soldadores qualificados, coordenação de soldadura e consumíveis controlados",
+          "Base da certificação de muitas serralharias"
+        ],
+        "en": [
+          "Part 2 comprehensive · part 3 standard · part 4 elementary",
+          "Requires qualified welders, welding coordination and controlled consumables",
+          "Basis of many fabricators' certification"
+        ]
+      },
+      "use": {
+        "pt": "Em empresas certificadas: explica porque existem tantos registos.",
+        "en": "In certified shops: explains why there is so much paperwork."
+      }
+    },
+    {
+      "id": "iso14731",
+      "code": "EN ISO 14731",
+      "org": "ISO",
+      "cat": "structures",
+      "title": {
+        "pt": "Coordenação de soldadura",
+        "en": "Welding coordination"
+      },
+      "summary": {
+        "pt": "Tarefas e responsabilidades do coordenador (IWE, IWT, IWS).",
+        "en": "Tasks and responsibilities of the coordinator (IWE, IWT, IWS)."
+      },
+      "points": {
+        "pt": [
+          "Revê contratos e desenhos, aprova WPS, acompanha qualificações",
+          "O nível de conhecimento exigido depende da complexidade do trabalho"
+        ],
+        "en": [
+          "Reviews contracts and drawings, approves WPS, oversees qualifications",
+          "Required knowledge depends on job complexity"
+        ]
+      },
+      "use": {
+        "pt": "Para saber a quem pedir WPS e confirmações.",
+        "en": "To know who signs WPS and confirmations."
+      }
+    },
+    {
+      "id": "en1090",
+      "code": "EN 1090-2",
+      "org": "EN",
+      "cat": "structures",
+      "app": "#/criteria",
+      "title": {
+        "pt": "Execução de estruturas de aço",
+        "en": "Execution of steel structures"
+      },
+      "summary": {
+        "pt": "Regras de fabrico de estruturas metálicas na Europa, por classe de execução EXC1 a EXC4.",
+        "en": "European fabrication rules for steel structures by execution class EXC1 to EXC4."
+      },
+      "points": {
+        "pt": [
+          "Nível de qualidade em regra: EXC1 → D · EXC2 → C · EXC3 e EXC4 → B (ISO 5817)",
+          "Soldadores qualificados pela ISO 9606-1 e WPS qualificadas",
+          "Inspeção visual a 100% e END complementar em percentagem que sobe com a EXC",
+          "A EN 1090-1 trata da marcação CE"
+        ],
+        "en": [
+          "Typical quality level: EXC1 → D · EXC2 → C · EXC3 and EXC4 → B (ISO 5817)",
+          "Welders qualified to ISO 9606-1 and qualified WPS",
+          "100% visual and supplementary NDT rising with EXC",
+          "EN 1090-1 covers CE marking"
+        ]
+      },
+      "use": {
+        "pt": "Em estruturas metálicas: a EXC do projeto define o rigor.",
+        "en": "On steel structures: the project EXC sets the rigour."
+      },
+      "free": {
+        "label": "NEN Connect — EN 1090-1",
+        "url": "https://connect.nen.nl/portal/Registreren/Vrij-Beschikbare-Normen/Geharmoniseerde-Europese-normen/en",
+        "note": {
+          "pt": "Só a EN 1090-1 (marcação CE), não a parte 2. Registo gratuito, leitura no ecrã, sem descarregar.",
+          "en": "Only EN 1090-1 (CE marking), not part 2. Free registration, on-screen reading, no download."
+        },
+        "partial": {
+          "pt": "SÓ PARTE 1",
+          "en": "PART 1 ONLY"
+        }
+      },
+      "edition": "EN 1090-2:2018 + A1:2024"
+    },
+    {
+      "id": "en1011",
+      "code": "EN 1011-1 / -2",
+      "org": "EN",
+      "cat": "procedure",
+      "app": "#/preheat",
+      "title": {
+        "pt": "Recomendações para soldadura de metais",
+        "en": "Recommendations for welding metallic materials"
+      },
+      "summary": {
+        "pt": "Parte 1: orientações gerais e aporte térmico. Parte 2: aços ferríticos, fissuração a frio e pré-aquecimento.",
+        "en": "Part 1: general guidance and heat input. Part 2: ferritic steels, cold cracking and preheat."
+      },
+      "points": {
+        "pt": [
+          "Fator k do aporte térmico: 0,8 para 111/135/136/138, 0,6 para 141",
+          "Dois métodos para o pré-aquecimento: A (CE) e B (CET)",
+          "O pré-aquecimento sobe com a espessura, o hidrogénio e o carbono equivalente"
+        ],
+        "en": [
+          "Heat-input k factor: 0.8 for 111/135/136/138, 0.6 for 141",
+          "Two preheat methods: A (CE) and B (CET)",
+          "Preheat rises with thickness, hydrogen and carbon equivalent"
+        ]
+      },
+      "use": {
+        "pt": "Chapas grossas e aços de alta resistência.",
+        "en": "Thick plate and high-strength steels."
+      }
+    },
+    {
+      "id": "iso13916",
+      "code": "EN ISO 13916",
+      "org": "ISO",
+      "cat": "procedure",
+      "app": "#/preheat",
+      "title": {
+        "pt": "Medição da temperatura de pré-aquecimento e entre passes",
+        "en": "Measuring preheat and interpass temperature"
+      },
+      "summary": {
+        "pt": "Onde e quando medir a temperatura da peça.",
+        "en": "Where and when to measure part temperature."
+      },
+      "points": {
+        "pt": [
+          "Medir com lápis térmico, termómetro de contacto ou infravermelho",
+          "Medir do lado oposto ao aquecimento, quando possível",
+          "Distância da borda da junta de cerca de 4× a espessura, até 50 mm"
+        ],
+        "en": [
+          "Use temperature crayons, contact or IR thermometer",
+          "Measure on the side opposite the heat, where possible",
+          "About 4× thickness from the joint edge, up to 50 mm"
+        ]
+      },
+      "use": {
+        "pt": "Quando a WPS pede pré-aquecimento ou máximo entre passes.",
+        "en": "When the WPS sets preheat or maximum interpass."
+      }
+    },
+    {
+      "id": "iso2560",
+      "code": "EN ISO 2560",
+      "org": "ISO",
+      "cat": "consumables",
+      "app": "#/decoder",
+      "title": {
+        "pt": "Elétrodos revestidos — aço não ligado e de grão fino",
+        "en": "Covered electrodes — non-alloy and fine-grain steel"
+      },
+      "summary": {
+        "pt": "A marcação dos elétrodos europeus, como E 42 4 B 42 H5.",
+        "en": "European electrode marking, such as E 42 4 B 42 H5."
+      },
+      "points": {
+        "pt": [
+          "Sistema A: limite elástico e temperatura de 47 J",
+          "Sistema B: resistência à tração e 27 J (próximo do AWS)",
+          "Revestimento: C celulósico, R rutílico, B básico"
+        ],
+        "en": [
+          "System A: yield strength and 47 J temperature",
+          "System B: tensile strength and 27 J (close to AWS)",
+          "Coating: C cellulosic, R rutile, B basic"
+        ]
+      },
+      "use": {
+        "pt": "Para escolher e decifrar elétrodos.",
+        "en": "To pick and decode electrodes."
+      }
+    },
+    {
+      "id": "iso14341",
+      "code": "EN ISO 14341",
+      "org": "ISO",
+      "cat": "consumables",
+      "app": "#/decoder",
+      "title": {
+        "pt": "Fios sólidos para MIG/MAG",
+        "en": "Solid wires for MIG/MAG"
+      },
+      "summary": {
+        "pt": "Marcação dos fios sólidos, como G 42 4 M21 3Si1.",
+        "en": "Solid wire marking, such as G 42 4 M21 3Si1."
+      },
+      "points": {
+        "pt": [
+          "G = fio sólido para gás · 42 = limite elástico · 4 = impacto a −40 °C",
+          "M21 = gás usado no ensaio · 3Si1 = composição do fio"
+        ],
+        "en": [
+          "G = solid wire · 42 = yield · 4 = impact at −40 °C",
+          "M21 = test gas · 3Si1 = wire chemistry"
+        ]
+      },
+      "use": {
+        "pt": "Para escolher o arame do 135.",
+        "en": "To choose 135 wire."
+      }
+    },
+    {
+      "id": "iso17632",
+      "code": "EN ISO 17632",
+      "org": "ISO",
+      "cat": "consumables",
+      "app": "#/decoder",
+      "title": {
+        "pt": "Fios tubulares",
+        "en": "Tubular cored electrodes"
+      },
+      "summary": {
+        "pt": "Marcação dos fios tubulares 136 e 138, como T 46 2 P M21 1 H5.",
+        "en": "Marking of 136 and 138 cored wires, such as T 46 2 P M21 1 H5."
+      },
+      "points": {
+        "pt": [
+          "Letra do núcleo: R e P rutílicos, B básico, M metal cored, V/W/Y/Z autoprotegidos e outros",
+          "P = escória rápida, boa para posição"
+        ],
+        "en": [
+          "Core letter: R and P rutile, B basic, M metal cored, V/W/Y/Z self-shielded and others",
+          "P = fast-freezing slag, good positional"
+        ]
+      },
+      "use": {
+        "pt": "Para escolher fio tubular.",
+        "en": "To choose cored wire."
+      }
+    },
+    {
+      "id": "iso636",
+      "code": "EN ISO 636",
+      "org": "ISO",
+      "cat": "consumables",
+      "title": {
+        "pt": "Varetas e fios para TIG — aço",
+        "en": "TIG rods and wires — steel"
+      },
+      "summary": {
+        "pt": "Marcação das varetas de TIG para aço não ligado, como W 42 5 W3Si1.",
+        "en": "TIG rod marking for non-alloy steel, such as W 42 5 W3Si1."
+      },
+      "points": {
+        "pt": [
+          "W = vareta / fio para TIG",
+          "Mesma lógica de resistência e impacto da 14341"
+        ],
+        "en": [
+          "W = TIG rod / wire",
+          "Same strength and impact logic as 14341"
+        ]
+      },
+      "use": {
+        "pt": "Para escolher vareta do 141.",
+        "en": "To choose 141 rods."
+      }
+    },
+    {
+      "id": "iso14175",
+      "code": "EN ISO 14175",
+      "org": "ISO",
+      "cat": "consumables",
+      "app": "#/calc",
+      "title": {
+        "pt": "Gases de proteção",
+        "en": "Shielding gases"
+      },
+      "summary": {
+        "pt": "Classifica os gases pela composição: o código que vem na garrafa.",
+        "en": "Classifies gases by composition: the code on the cylinder."
+      },
+      "points": {
+        "pt": [
+          "I1 árgon · I2 hélio · I3 árgon + hélio (inertes)",
+          "M1, M2, M3 misturas com CO₂ e/ou O₂ — ex.: M21 = Ar + 15–25% CO₂",
+          "C1 CO₂ puro"
+        ],
+        "en": [
+          "I1 argon · I2 helium · I3 argon + helium (inert)",
+          "M1, M2, M3 mixes with CO₂ and/or O₂ — e.g. M21 = Ar + 15–25% CO₂",
+          "C1 pure CO₂"
+        ]
+      },
+      "use": {
+        "pt": "Para confirmar o gás pedido na WPS.",
+        "en": "To check the WPS gas."
+      }
+    },
+    {
+      "id": "awsd11",
+      "code": "AWS D1.1",
+      "org": "AWS",
+      "cat": "structures",
+      "app": "#/criteria",
+      "title": {
+        "pt": "Código de soldadura estrutural — aço",
+        "en": "Structural welding code — steel"
+      },
+      "summary": {
+        "pt": "O código americano para estruturas de aço: procedimentos, soldadores, fabrico e inspeção.",
+        "en": "The US code for steel structures: procedures, welders, fabrication and inspection."
+      },
+      "points": {
+        "pt": [
+          "Permite WPS pré-qualificadas, sem ensaio, se cumprir as condições do código",
+          "Qualificação de soldadores com posições 1G a 6G / 1F a 4F",
+          "Critérios de aceitação diferentes para cargas estáticas e cíclicas"
+        ],
+        "en": [
+          "Allows prequalified WPS without testing when the code conditions are met",
+          "Welder qualification in positions 1G–6G / 1F–4F",
+          "Different acceptance for static and cyclic loading"
+        ]
+      },
+      "use": {
+        "pt": "Projetos americanos ou que citem AWS.",
+        "en": "US projects or specs that call AWS."
+      },
+      "edition": "2025"
+    },
+    {
+      "id": "awsd12",
+      "code": "AWS D1.2",
+      "org": "AWS",
+      "cat": "structures",
+      "title": {
+        "pt": "Código de soldadura estrutural — alumínio",
+        "en": "Structural welding code — aluminium"
+      },
+      "summary": {
+        "pt": "O D1.1 para estruturas de alumínio.",
+        "en": "The D1.1 counterpart for aluminium structures."
+      },
+      "points": {
+        "pt": [
+          "Procedimentos, qualificação e inspeção específicos do alumínio"
+        ],
+        "en": [
+          "Aluminium-specific procedures, qualification and inspection"
+        ]
+      },
+      "use": {
+        "pt": "Estruturas de alumínio em projetos AWS.",
+        "en": "Aluminium structures on AWS projects."
+      }
+    },
+    {
+      "id": "awsd16",
+      "code": "AWS D1.6",
+      "org": "AWS",
+      "cat": "structures",
+      "title": {
+        "pt": "Código de soldadura estrutural — inox",
+        "en": "Structural welding code — stainless"
+      },
+      "summary": {
+        "pt": "O D1.1 para estruturas de aço inoxidável.",
+        "en": "The D1.1 counterpart for stainless structures."
+      },
+      "points": {
+        "pt": [
+          "Regras próprias para consumíveis, limpeza e controlo de calor do inox"
+        ],
+        "en": [
+          "Stainless-specific consumables, cleaning and heat control"
+        ]
+      },
+      "use": {
+        "pt": "Estruturas de inox em projetos AWS.",
+        "en": "Stainless structures on AWS projects."
+      }
+    },
+    {
+      "id": "awsa5",
+      "code": "AWS A5.1 · A5.18 · A5.20",
+      "org": "AWS",
+      "cat": "consumables",
+      "app": "#/decoder",
+      "title": {
+        "pt": "Consumíveis AWS: elétrodos, fio sólido e tubular",
+        "en": "AWS consumables: electrodes, solid and cored wire"
+      },
+      "summary": {
+        "pt": "As marcações americanas E7018, ER70S-6 e E71T-1M.",
+        "en": "US markings E7018, ER70S-6 and E71T-1M."
+      },
+      "points": {
+        "pt": [
+          "A5.1 elétrodos revestidos de aço carbono (E6010, E6013, E7018)",
+          "A5.18 fio sólido e metal cored (ER70S-6, E70C-6M)",
+          "A5.20 fio tubular com fluxo (E71T-1M)"
+        ],
+        "en": [
+          "A5.1 carbon steel covered electrodes (E6010, E6013, E7018)",
+          "A5.18 solid and metal-cored wire (ER70S-6, E70C-6M)",
+          "A5.20 flux-cored wire (E71T-1M)"
+        ]
+      },
+      "use": {
+        "pt": "Para decifrar caixas e bobinas em inglês.",
+        "en": "To decode boxes and spools."
+      }
+    },
+    {
+      "id": "asme9",
+      "code": "ASME BPVC IX",
+      "org": "ASME",
+      "cat": "pipe",
+      "title": {
+        "pt": "Qualificação de soldadura — caldeiras e vasos de pressão",
+        "en": "Welding qualifications — boilers and pressure vessels"
+      },
+      "summary": {
+        "pt": "Qualifica procedimentos (WPS / PQR) e soldadores (WPQ) para equipamentos sob pressão e tubagem ASME.",
+        "en": "Qualifies procedures (WPS / PQR) and welders (WPQ) for ASME pressure equipment and piping."
+      },
+      "points": {
+        "pt": [
+          "Agrupa materiais por números P e consumíveis por números F e A",
+          "Usado com ASME B31.1 / B31.3 e secção VIII",
+          "Ensaios típicos do soldador: dobragem ou radiografia"
+        ],
+        "en": [
+          "Groups materials by P-numbers and consumables by F- and A-numbers",
+          "Used with ASME B31.1 / B31.3 and Section VIII",
+          "Typical welder tests: bend or radiography"
+        ]
+      },
+      "use": {
+        "pt": "Tubagem industrial, caldeiras e vasos de pressão.",
+        "en": "Process piping, boilers and pressure vessels."
+      },
+      "edition": "2025"
+    },
+    {
+      "id": "asmeb313",
+      "code": "ASME B31.3",
+      "org": "ASME",
+      "cat": "pipe",
+      "title": {
+        "pt": "Tubagem de processo",
+        "en": "Process piping"
+      },
+      "summary": {
+        "pt": "Projeto, fabrico, inspeção e ensaio de tubagens em refinarias, químicas e indústria.",
+        "en": "Design, fabrication, inspection and testing of refinery, chemical and plant piping."
+      },
+      "points": {
+        "pt": [
+          "Soldadores e WPS qualificados pela ASME IX",
+          "Percentagem de radiografia depende da categoria do fluido",
+          "Critérios de aceitação próprios"
+        ],
+        "en": [
+          "Welders and WPS qualified to ASME IX",
+          "Radiography percentage depends on fluid service",
+          "Own acceptance criteria"
+        ]
+      },
+      "use": {
+        "pt": "Tubagens em obras industriais.",
+        "en": "Industrial piping jobs."
+      }
+    },
+    {
+      "id": "api1104",
+      "code": "API 1104",
+      "org": "API",
+      "cat": "pipe",
+      "title": {
+        "pt": "Soldadura de oleodutos e gasodutos",
+        "en": "Welding of pipelines"
+      },
+      "summary": {
+        "pt": "Procedimentos, soldadores e inspeção em pipelines de petróleo e gás.",
+        "en": "Procedures, welders and inspection on oil and gas pipelines."
+      },
+      "points": {
+        "pt": [
+          "Muito usado vertical descendente com elétrodo celulósico (E6010)",
+          "Inclui critérios de aceitação por END"
+        ],
+        "en": [
+          "Commonly vertical-down with cellulosic electrode (E6010)",
+          "Includes NDT acceptance criteria"
+        ]
+      },
+      "use": {
+        "pt": "Obras de pipeline.",
+        "en": "Pipeline work."
+      },
+      "free": {
+        "label": "API IBR Reading Room",
+        "url": "https://publications.api.org/",
+        "note": {
+          "pt": "Leitura grátis (só no ecrã) das normas API citadas em lei nos EUA; pede conta gratuita. Não confirmei se a 1104 está lá nem em que edição.",
+          "en": "Free on-screen reading of API standards cited in US law; asks for a free account. I could not confirm whether 1104 is there or which edition."
+        },
+        "partial": {
+          "pt": "A CONFIRMAR",
+          "en": "UNCONFIRMED"
+        }
+      },
+      "edition": "22.ª ed. (2021)"
+    },
+    {
+      "id": "z49",
+      "code": "ANSI Z49.1",
+      "org": "AWS",
+      "cat": "safety",
+      "title": {
+        "pt": "Segurança em soldadura e corte",
+        "en": "Safety in welding and cutting"
+      },
+      "summary": {
+        "pt": "A norma americana de segurança para soldar e cortar. A AWS disponibiliza-a de graça.",
+        "en": "The US safety standard for welding and cutting, offered free by AWS."
+      },
+      "points": {
+        "pt": [
+          "Proteção dos olhos, rosto e corpo; filtros por processo e corrente",
+          "Fumos e gases: ventilação e extração",
+          "Prevenção de incêndio e vigia de fogo",
+          "Choque elétrico, espaços confinados e garrafas de gás"
+        ],
+        "en": [
+          "Eye, face and body protection; filters by process and current",
+          "Fumes and gases: ventilation and extraction",
+          "Fire prevention and fire watch",
+          "Electric shock, confined spaces and gas cylinders"
+        ]
+      },
+      "use": {
+        "pt": "Em qualquer trabalho de soldadura.",
+        "en": "On any welding job."
+      },
+      "free": {
+        "label": "AWS Free Downloads",
+        "url": "https://pubs.aws.org/t/FreeDownloads",
+        "note": {
+          "pt": "PDF gratuito no site da AWS (em inglês). Procure «Free Publications» e depois Z49.1.",
+          "en": "Free PDF on the AWS site (English). Choose \"Free Publications\", then Z49.1."
+        }
+      }
+    },
+    {
+      "id": "nr34",
+      "code": "NR-34",
+      "org": "NR",
+      "cat": "safety",
+      "title": {
+        "pt": "Segurança na construção e reparação naval (trabalhos a quente)",
+        "en": "Safety in shipbuilding (hot work) — Brazil"
+      },
+      "summary": {
+        "pt": "Norma brasileira obrigatória; o item 34.5 trata de trabalho a quente: soldagem, goivagem, corte.",
+        "en": "Mandatory Brazilian rule; item 34.5 covers hot work: welding, gouging, cutting."
+      },
+      "points": {
+        "pt": [
+          "Inspeção preliminar e permissão antes do trabalho a quente",
+          "Proteção contra incêndio e observador",
+          "Formação para trabalhos a quente"
+        ],
+        "en": [
+          "Preliminary inspection and permit before hot work",
+          "Fire protection and fire watch",
+          "Hot-work training"
+        ]
+      },
+      "use": {
+        "pt": "Estaleiros e obras no Brasil.",
+        "en": "Shipyards and sites in Brazil."
+      },
+      "free": {
+        "label": "gov.br — NR-34",
+        "url": "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-34-nr-34",
+        "note": {
+          "pt": "Texto oficial completo e gratuito, sem registo.",
+          "en": "Official full text, free, no registration."
+        }
+      },
+      "read": "nr-34"
+    },
+    {
+      "id": "nr18",
+      "code": "NR-18",
+      "org": "NR",
+      "cat": "safety",
+      "title": {
+        "pt": "Segurança na indústria da construção",
+        "en": "Safety in construction — Brazil"
+      },
+      "summary": {
+        "pt": "Norma brasileira para obras, com regras para trabalho a quente.",
+        "en": "Brazilian construction safety rule, including hot work."
+      },
+      "points": {
+        "pt": [
+          "Proteções contra incêndio no trabalho a quente",
+          "Trabalho em altura, andaimes e instalações elétricas na obra"
+        ],
+        "en": [
+          "Fire precautions for hot work",
+          "Work at height, scaffolds and site electrics"
+        ]
+      },
+      "use": {
+        "pt": "Obras de construção no Brasil.",
+        "en": "Construction sites in Brazil."
+      },
+      "free": {
+        "label": "gov.br — NR-18",
+        "url": "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-18-nr-18",
+        "note": {
+          "pt": "Texto oficial completo e gratuito, sem registo.",
+          "en": "Official full text, free, no registration."
+        }
+      },
+      "read": "nr-18"
+    },
+    {
+      "id": "nr15",
+      "code": "NR-15",
+      "org": "NR",
+      "cat": "safety",
+      "title": {
+        "pt": "Atividades e operações insalubres",
+        "en": "Unhealthy work and exposure limits — Brazil"
+      },
+      "summary": {
+        "pt": "Limites de exposição a ruído, radiações, calor e agentes químicos, como os fumos.",
+        "en": "Exposure limits for noise, radiation, heat and chemicals such as fumes."
+      },
+      "points": {
+        "pt": [
+          "Anexos por agente: ruído, calor, radiações, químicos, poeiras",
+          "Define quando há direito a adicional de insalubridade"
+        ],
+        "en": [
+          "Annexes by agent: noise, heat, radiation, chemicals, dust",
+          "Defines when a hazard allowance applies"
+        ]
+      },
+      "use": {
+        "pt": "Para saber os limites de ruído e fumos (Brasil).",
+        "en": "To check noise and fume limits (Brazil)."
+      },
+      "free": {
+        "label": "gov.br — NR-15",
+        "url": "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-15-nr-15",
+        "note": {
+          "pt": "Texto oficial completo e anexos em PDF, sem registo.",
+          "en": "Official full text and annexes in PDF, no registration."
+        }
+      },
+      "read": "nr-15"
+    },
+    {
+      "id": "nasa5006",
+      "code": "NASA-STD-5006A",
+      "org": "NASA",
+      "cat": "procedure",
+      "title": {
+        "pt": "Requisitos de soldadura por fusão (aeroespacial)",
+        "en": "Fusion welding requirements (aerospace)"
+      },
+      "summary": {
+        "pt": "Norma da NASA para soldadura de peças aeroespaciais. Pública e completa.",
+        "en": "NASA standard for welding aerospace hardware. Public and complete."
+      },
+      "points": {
+        "pt": [
+          "Procedimentos, qualificação de soldadores e inspeção",
+          "Aplica-se a todos os processos de soldadura de metais"
+        ],
+        "en": [
+          "Procedures, operator qualification and inspection",
+          "Applies to all metal welding processes"
+        ]
+      },
+      "use": {
+        "pt": "Para estudo: mostra como é uma norma de soldadura completa.",
+        "en": "For study: shows what a full welding standard looks like."
+      },
+      "free": {
+        "label": "PDF — standards.nasa.gov",
+        "url": "https://standards.nasa.gov/sites/default/files/standards/NASA/w/CHANGE-2/2/2021-11-18-NASA-STD-5006A-w-Chg-2-Reval-Final.pdf",
+        "note": {
+          "pt": "PDF gratuito (em inglês), cerca de 660 KB.",
+          "en": "Free PDF (English), about 660 KB."
+        }
+      },
+      "read": "nasa-std-5006a"
+    },
+    {
+      "id": "iso6520-2",
+      "code": "EN ISO 6520-2",
+      "org": "ISO",
+      "cat": "quality",
+      "title": {
+        "pt": "Classificação das imperfeições — soldadura por pressão",
+        "en": "Classification of imperfections — pressure welding"
+      },
+      "summary": {
+        "pt": "A parte 2 da ISO 6520: o mesmo tipo de numeração, para soldadura por pressão (resistência, fricção…).",
+        "en": "Part 2 of ISO 6520: the same numbering for pressure welding (resistance, friction…)."
+      },
+      "points": {
+        "pt": [
+          "Complementa a parte 1, que trata da soldadura por fusão"
+        ],
+        "en": [
+          "Complements part 1, which covers fusion welding"
+        ]
+      },
+      "use": {
+        "pt": "Soldadura por pontos ou por pressão.",
+        "en": "Spot or pressure welding."
+      },
+      "app": "#/defects"
+    },
+    {
+      "id": "iso17658",
+      "code": "EN ISO 17658",
+      "org": "ISO",
+      "cat": "quality",
+      "title": {
+        "pt": "Imperfeições em cortes térmicos — terminologia",
+        "en": "Imperfections in thermal cuts — terminology"
+      },
+      "summary": {
+        "pt": "Nomes das imperfeições de cortes por oxicorte, laser e plasma.",
+        "en": "Names of imperfections in oxy-fuel, laser and plasma cuts."
+      },
+      "points": {
+        "pt": [
+          "Ajuda a descrever a face de corte antes de soldar"
+        ],
+        "en": [
+          "Helps describe the cut face before welding"
+        ]
+      },
+      "use": {
+        "pt": "Chanfros cortados a plasma ou oxicorte.",
+        "en": "Bevels cut by plasma or oxy-fuel."
+      }
+    },
+    {
+      "id": "iso18276",
+      "code": "EN ISO 18276",
+      "org": "ISO",
+      "cat": "consumables",
+      "title": {
+        "pt": "Arames tubulares para aços de alta resistência",
+        "en": "Tubular cored wires for high-strength steels"
+      },
+      "summary": {
+        "pt": "Classificação dos arames tubulares para aços de limite elástico acima de 500 MPa.",
+        "en": "Classification of cored wires for steels with yield strength above 500 MPa."
+      },
+      "points": {
+        "pt": [
+          "Marcação parecida com a da ISO 17632, para resistências mais altas"
+        ],
+        "en": [
+          "Marking similar to ISO 17632, for higher strengths"
+        ]
+      },
+      "use": {
+        "pt": "Aços de alta resistência.",
+        "en": "High-strength steels."
+      },
+      "app": "#/decoder"
+    },
+    {
+      "id": "iso17633",
+      "code": "EN ISO 17633",
+      "org": "ISO",
+      "cat": "consumables",
+      "title": {
+        "pt": "Arames tubulares para inox e aços resistentes ao calor",
+        "en": "Tubular cored wires for stainless and heat-resisting steels"
+      },
+      "summary": {
+        "pt": "Classificação dos fios tubulares para aço inoxidável.",
+        "en": "Classification of cored wires for stainless steel."
+      },
+      "points": {
+        "pt": [
+          "Código do tipo de inox no arame (ex.: 19 9 L, 19 12 3 L)"
+        ],
+        "en": [
+          "Stainless grade code on the wire (e.g. 19 9 L, 19 12 3 L)"
+        ]
+      },
+      "use": {
+        "pt": "Soldadura de inox com arame tubular.",
+        "en": "Stainless welding with cored wire."
+      }
+    },
+    {
+      "id": "iso17634",
+      "code": "EN ISO 17634",
+      "org": "ISO",
+      "cat": "consumables",
+      "title": {
+        "pt": "Arames tubulares para aços resistentes à fluência",
+        "en": "Tubular cored wires for creep-resisting steels"
+      },
+      "summary": {
+        "pt": "Classificação dos fios tubulares para aços de serviço a alta temperatura.",
+        "en": "Classification of cored wires for high-temperature service steels."
+      },
+      "points": {
+        "pt": [
+          "Usa-se em caldeiras e tubagem de vapor"
+        ],
+        "en": [
+          "Used on boilers and steam piping"
+        ]
+      },
+      "use": {
+        "pt": "Caldeiras e tubagem a alta temperatura.",
+        "en": "Boilers and high-temperature piping."
+      }
+    },
+    {
+      "id": "iso14174",
+      "code": "EN ISO 14174",
+      "org": "ISO",
+      "cat": "consumables",
+      "title": {
+        "pt": "Fluxos para arco submerso e eletroescória",
+        "en": "Fluxes for submerged arc and electroslag welding"
+      },
+      "summary": {
+        "pt": "Classificação dos fluxos usados no arco submerso (processo 121).",
+        "en": "Classification of fluxes used in submerged arc welding (process 121)."
+      },
+      "points": {
+        "pt": [
+          "Complementa os fios das normas ISO 14171 e 26304"
+        ],
+        "en": [
+          "Complements the wires of ISO 14171 and 26304"
+        ]
+      },
+      "use": {
+        "pt": "Arco submerso (121).",
+        "en": "Submerged arc (121)."
+      }
+    }
+  ]
+}

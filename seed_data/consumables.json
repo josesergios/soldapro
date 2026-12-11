@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "families": [
+    {
+      "process": "135", "kind": "solid", "look": "copper",
+      "title": { "pt": "135 — Arame sólido cobreado (S)", "en": "135 — Solid copper-coated wire (S)" },
+      "slag": false,
+      "text": { "pt": "Fio maciço, normalmente cobreado. Gás ativo. Sem escória: EMPURRA.", "en": "Solid wire, usually copper coated. Active gas. No slag: PUSH." },
+      "examples": ["ER70S-6", "G 42 4 M21 3Si1"]
+    },
+    {
+      "process": "136", "kind": "flux", "look": "silver",
+      "title": { "pt": "136 — Arame tubular com fluxo (P / R / B)", "en": "136 — Flux-cored wire (P / R / B)" },
+      "slag": true,
+      "text": { "pt": "Fio prateado, tubular com fluxo. Deixa pouca escória, mas deixa: PUXA.", "en": "Silver tubular wire with flux. Light slag, but slag: DRAG." },
+      "examples": ["T 46 2 P M21 1 H5", "E71T-1M"]
+    },
+    {
+      "process": "138", "kind": "metal", "look": "silver",
+      "title": { "pt": "138 — Metal Cored (M)", "en": "138 — Metal-cored wire (M)" },
+      "slag": false,
+      "text": { "pt": "Tubular com núcleo metálico. NÃO deixa escória: EMPURRA.", "en": "Tubular with metal powder core. NO slag: PUSH." },
+      "examples": ["T 46 4 M M21 1 H5", "E70C-6M"]
+    },
+    {
+      "process": "111", "kind": "electrode", "look": "coated",
+      "title": { "pt": "111 — Elétrodo revestido (C / R / B)", "en": "111 — Covered electrode (C / R / B)" },
+      "slag": true,
+      "text": { "pt": "Referência de oficina em CC+: massa no (−), porta-elétrodo no (+). Com escória: PUXA. Básicos (B) pedem estufa.", "en": "Shop reference on DC+: ground on (−), electrode holder on (+). Slag: DRAG. Basic (B) electrodes need oven drying." },
+      "examples": ["E 42 4 B 42 H5", "E7018 H4R", "E6013", "E6010"]
+    }
+  ]
+}

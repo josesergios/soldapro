@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "source": {
+    "pt": "Baseado no cartaz «Welding positions according to DIN EN ISO 6947» (Messer, 10/2014), que cita AWS A3.0 e ASME IX. A ISO 6947 em vigor é a de 2019: confirme na sua edição.",
+    "en": "Based on the chart \"Welding positions according to DIN EN ISO 6947\" (Messer, 10/2014), citing AWS A3.0 and ASME IX. The current ISO 6947 is the 2019 edition: check your copy."
+  },
+  "legend": [
+    {
+      "code": "G",
+      "pt": "Groove — topo a topo (BW)",
+      "en": "Groove — butt weld (BW)"
+    },
+    {
+      "code": "F",
+      "pt": "Fillet — ângulo (FW)",
+      "en": "Fillet weld (FW)"
+    },
+    {
+      "code": "R",
+      "pt": "Rotation — tubo a rodar (1FR, 2FR)",
+      "en": "Rotation — pipe rotating (1FR, 2FR)"
+    },
+    {
+      "code": "↑ ↓",
+      "pt": "Uphill a subir · downhill a descer",
+      "en": "Uphill · downhill"
+    }
+  ],
+  "rows": [
+    {
+      "iso": "PA",
+      "name": {
+        "pt": "Plana",
+        "en": "Flat"
+      },
+      "butt": [
+        {
+          "code": "1G",
+          "on": "plate"
+        },
+        {
+          "code": "1G",
+          "on": "pipe",
+          "note": {
+            "pt": "a rodar",
+            "en": "rotating"
+          }
+        }
+      ],
+      "fillet": [
+        {
+          "code": "1F",
+          "on": "plate"
+        },
+        {
+          "code": "1FR",
+          "on": "pipe",
+          "note": {
+            "pt": "tubo a rodar sobre chapa",
+            "en": "pipe rotating on plate"
+          },
+          "pp": "1FR"
+        }
+      ]
+    },
+    {
+      "iso": "PB",
+      "name": {
+        "pt": "Ângulo horizontal («horizontal-vertical»)",
+        "en": "Horizontal fillet (\"horizontal vertical\")"
+      },
+      "butt": [],
+      "fillet": [
+        {
+          "code": "2F",
+          "on": "plate"
+        },
+        {
+          "code": "2FR",
+          "on": "pipe",
+          "note": {
+            "pt": "tubo a rodar contra chapa vertical",
+            "en": "pipe rotating against a vertical plate"
+          },
+          "pp": "2FR"
+        },
+        {
+          "code": "2F",
+          "on": "pipe",
+          "note": {
+            "pt": "tubo fixo na vertical",
+            "en": "pipe fixed, vertical axis"
+          },
+          "pp": "2F-pipe"
+        }
+      ]
+    },
+    {
+      "iso": "PC",
+      "name": {
+        "pt": "Horizontal",
+        "en": "Horizontal"
+      },
+      "butt": [
+        {
+          "code": "2G",
+          "on": "plate"
+        },
+        {
+          "code": "2G",
+          "on": "pipe",
+          "note": {
+            "pt": "tubo fixo na vertical",
+            "en": "pipe fixed, vertical axis"
+          }
+        }
+      ],
+      "fillet": []
+    },
+    {
+      "iso": "PD",
+      "name": {
+        "pt": "Ângulo sobre-cabeça",
+        "en": "Horizontal overhead fillet"
+      },
+      "butt": [],
+      "fillet": [
+        {
+          "code": "4F",
+          "on": "plate"
+        },
+        {
+          "code": "4F",
+          "on": "pipe",
+          "note": {
+            "pt": "tubo fixo",
+            "en": "pipe fixed"
+          },
+          "pp": "4F-pipe"
+        }
+      ]
+    },
+    {
+      "iso": "PE",
+      "name": {
+        "pt": "Sobre-cabeça",
+        "en": "Overhead"
+      },
+      "butt": [
+        {
+          "code": "4G",
+          "on": "plate"
+        }
+      ],
+      "fillet": []
+    },
+    {
+      "iso": "PF",
+      "name": {
+        "pt": "Vertical a subir",
+        "en": "Vertical up"
+      },
+      "butt": [
+        {
+          "code": "3G ↑",
+          "on": "plate"
+        }
+      ],
+      "fillet": [
+        {
+          "code": "3F ↑",
+          "on": "plate"
+        }
+      ]
+    },
+    {
+      "iso": "PG",
+      "name": {
+        "pt": "Vertical a descer",
+        "en": "Vertical down"
+      },
+      "butt": [
+        {
+          "code": "3G ↓",
+          "on": "plate"
+        }
+      ],
+      "fillet": [
+        {
+          "code": "3F ↓",
+          "on": "plate"
+        }
+      ]
+    },
+    {
+      "iso": "PH",
+      "name": {
+        "pt": "Tubo fixo, a subir",
+        "en": "Fixed pipe, welding upwards"
+      },
+      "was": {
+        "pt": "Nos tubos chamava-se PF.",
+        "en": "For pipes it was called PF."
+      },
+      "butt": [
+        {
+          "code": "5G ↑",
+          "on": "pipe"
+        }
+      ],
+      "fillet": [
+        {
+          "code": "5F ↑",
+          "on": "pipe",
+          "note": {
+            "pt": "tubo fixo sobre chapa",
+            "en": "fixed pipe on plate"
+          },
+          "pp": "5F-up"
+        }
+      ]
+    },
+    {
+      "iso": "PJ",
+      "name": {
+        "pt": "Tubo fixo, a descer",
+        "en": "Fixed pipe, welding downwards"
+      },
+      "was": {
+        "pt": "Nos tubos chamava-se PG.",
+        "en": "For pipes it was called PG."
+      },
+      "butt": [
+        {
+          "code": "5G ↓",
+          "on": "pipe"
+        }
+      ],
+      "fillet": [
+        {
+          "code": "5F ↓",
+          "on": "pipe",
+          "note": {
+            "pt": "tubo fixo sobre chapa",
+            "en": "fixed pipe on plate"
+          },
+          "pp": "5F-down"
+        }
+      ]
+    },
+    {
+      "iso": "H-L045",
+      "name": {
+        "pt": "Tubo fixo inclinado a 45°, a subir",
+        "en": "Fixed pipe inclined 45°, welding upwards"
+      },
+      "butt": [
+        {
+          "code": "6G ↑",
+          "on": "pipe"
+        }
+      ],
+      "fillet": []
+    },
+    {
+      "iso": "J-L045",
+      "name": {
+        "pt": "Tubo fixo inclinado a 45°, a descer",
+        "en": "Fixed pipe inclined 45°, welding downwards"
+      },
+      "butt": [
+        {
+          "code": "6G ↓",
+          "on": "pipe"
+        }
+      ],
+      "fillet": []
+    }
+  ],
+  "notes": [
+    {
+      "pt": "O número é a posição e a letra é o tipo de junta: 3G é um topo a topo na vertical, 3F um filete na vertical.",
+      "en": "The number is the position and the letter the joint: 3G is a vertical butt weld, 3F a vertical fillet."
+    },
+    {
+      "pt": "Na ISO a posição não depende de ser chapa ou tubo (PA vale para as duas). Na AWS o tubo tem números próprios (5G, 6G).",
+      "en": "In ISO the position does not depend on plate or pipe (PA covers both). In AWS pipe has its own numbers (5G, 6G)."
+    },
+    {
+      "pt": "O cartaz avisa que a posição do arame ou do elétrodo pode variar conforme o trabalho.",
+      "en": "The chart notes that the wire or electrode angle may vary with the job."
+    },
+    {
+      "pt": "Em prova de soldador, a posição qualificada segue as tabelas da ISO 9606-1 ou da AWS D1.1: confirme no certificado.",
+      "en": "In a welder test, the qualified position follows ISO 9606-1 or AWS D1.1 tables: check the certificate."
+    }
+  ]
+}

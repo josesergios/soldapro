@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "units": { "wfs": "m/min", "volts": "V", "amps": "A", "gas": "L/min" },
+  "presets": [
+    {
+      "id": "135-pa-passe1", "process": ["135"], "position": "PA", "joint": null, "direction": "LR",
+      "title": { "pt": "1º Passo (Raiz / Penetração)", "en": "1st pass (Root / Penetration)" },
+      "technique": { "pt": "Movimento circular contínuo.", "en": "Continuous circular motion." },
+      "note": { "pt": "Aqui a bancada puxa (E → D) para ganhar penetração: é a exceção à regra de empurrar sem escória.", "en": "This bench setting drags (L → R) for penetration: the exception to the push-without-slag rule." },
+      "passes": [ { "name": { "pt": "1º passo (raiz)", "en": "1st pass (root)" }, "wfs": "7", "volts": "23" } ]
+    },
+    {
+      "id": "135-pa-bw10", "process": ["135"], "position": "PA", "joint": "BW", "thickness": 10, "gasFlow": "10–12",
+      "title": { "pt": "Topo a Topo 10 mm — sequência completa", "en": "10 mm Butt Weld — full sequence" },
+      "passes": [
+        { "name": { "pt": "1º cordão (raiz)", "en": "Bead 1 (root)" }, "wfs": "3.9", "volts": "18.3" },
+        { "name": { "pt": "2º cordão", "en": "Bead 2" }, "wfs": "6.0", "volts": "21" },
+        { "name": { "pt": "3º cordão (com oscilação)", "en": "Bead 3 (weaving)" }, "wfs": "7.0", "volts": "22" },
+        { "name": { "pt": "Capa", "en": "Cap" }, "wfs": "8.5", "volts": "23.9" }
+      ]
+    },
+    {
+      "id": "135-pb", "process": ["135"], "position": "PB", "joint": "FW",
+      "title": { "pt": "Ângulo Horizontal", "en": "Horizontal Fillet" },
+      "technique": { "pt": "2 à vista — ângulos de ataque: 45° (raiz), 90° (cima para baixo), 0° (horizontal).", "en": "2 face beads — work angles: 45° (root), 90° (top down), 0° (horizontal)." },
+      "passes": [
+        { "name": { "pt": "1º cordão (raiz 45°)", "en": "Bead 1 (root 45°)" }, "wfs": "9.9", "volts": "25", "amps": "200", "note": { "pt": "Voltagem maior para garantir penetração na raiz.", "en": "Higher voltage to secure root penetration." } },
+        { "name": { "pt": "2º cordão e seguintes", "en": "Bead 2 onwards" }, "wfs": "8", "volts": "23", "note": { "pt": "Alternativas: 24~25 V; variante 7 m/min – 24 V.", "en": "Alternatives: 24~25 V; variant 7 m/min – 24 V." } }
+      ]
+    },
+    {
+      "id": "135-pf-geral", "process": ["135"], "position": "PF", "joint": null, "direction": "UP",
+      "title": { "pt": "Geral — Enchimento + Capa", "en": "General — Fill + Cap" },
+      "technique": { "pt": "Raiz com pontos 3-1-2. Enchimento / 2 à vista retificado, com oscilação em meia-lua ou triângulo a subir.", "en": "Root with 3-1-2 tacking pattern. Ground fill / 2 face beads with half-moon or triangle weave going up." },
+      "passes": [ { "name": { "pt": "Enchimento + Capa", "en": "Fill + Cap" }, "wfs": "4", "volts": "18" } ]
+    },
+    {
+      "id": "135-pf-bw", "process": ["135"], "position": "PF", "joint": "BW", "direction": "UP",
+      "title": { "pt": "Topo a Topo vertical", "en": "Vertical Butt Weld" },
+      "passes": [
+        { "name": { "pt": "Raiz", "en": "Root" }, "wfs": "3.2", "volts": "17.5" },
+        { "name": { "pt": "Raiz + reforço da raiz", "en": "Root + root reinforcement" }, "wfs": "3.5", "volts": "17.5" },
+        { "name": { "pt": "Enchimento + Capa", "en": "Fill + Cap" }, "wfs": "4", "volts": "18" }
+      ]
+    },
+    {
+      "id": "135-ph", "process": ["135"], "position": "PH", "joint": null, "direction": "UP",
+      "title": { "pt": "Tubulação vertical ascendente", "en": "Pipe, vertical up" },
+      "passes": [
+        { "name": { "pt": "Ajuste 1", "en": "Setting 1" }, "wfs": "4", "volts": "18" },
+        { "name": { "pt": "Ajuste 2", "en": "Setting 2" }, "wfs": "+4.8", "volts": "20~21.5" },
+        { "name": { "pt": "Ajuste 3", "en": "Setting 3" }, "wfs": "4.11", "volts": "18.1" }
+      ]
+    },
+    {
+      "id": "135-pd", "process": ["135"], "position": "PD", "joint": "FW", "direction": "RL",
+      "title": { "pt": "Sobre-cabeça", "en": "Overhead" },
+      "passes": [ { "name": { "pt": "Cordão", "en": "Bead" }, "wfs": "4.0", "volts": "18" } ]
+    },
+    {
+      "id": "136-geral", "process": ["136"], "position": null, "joint": null,
+      "title": { "pt": "Referência geral (raiz ou vistas)", "en": "General reference (root or face)" },
+      "passes": [ { "name": { "pt": "Raiz ou vistas", "en": "Root or face beads" }, "wfs": "8.0", "volts": "25~26" } ]
+    },
+    {
+      "id": "136-pa-bw", "process": ["136"], "position": "PA", "joint": "BW",
+      "title": { "pt": "Topo a Topo plano", "en": "Flat Butt Weld" },
+      "passes": [
+        { "name": { "pt": "Raiz", "en": "Root" }, "wfs": "4", "volts": "18" },
+        { "name": { "pt": "Enchimento (retificado ou 2)", "en": "Fill (ground or 2 beads)" }, "wfs": "7", "volts": "24" },
+        { "name": { "pt": "Capa", "en": "Cap" }, "wfs": "8", "volts": "25" }
+      ]
+    },
+    {
+      "id": "136-pb", "process": ["136"], "position": "PB", "joint": "FW", "direction": "LR",
+      "title": { "pt": "Ângulo Horizontal", "en": "Horizontal Fillet" },
+      "technique": { "pt": "Raiz contínua + enchimento em espirais / loops.", "en": "Continuous root + spiral / loop fill." },
+      "passes": [ { "name": { "pt": "Raiz + Enchimento", "en": "Root + Fill" }, "wfs": "7~7.5", "volts": "22~23" } ]
+    },
+    {
+      "id": "136-pf-geral", "process": ["136"], "position": "PF", "joint": null, "direction": "UP",
+      "title": { "pt": "Vertical ascendente — geral", "en": "Vertical up — general" },
+      "technique": { "pt": "Raiz a subir em pequenas espirais; enchimento em zigue-zague horizontal a subir.", "en": "Root going up in small spirals; fill with horizontal zig-zag going up." },
+      "passes": [ { "name": { "pt": "Geral", "en": "General" }, "wfs": "7~7.5", "volts": "22~23" } ]
+    },
+    {
+      "id": "136-pf-bw", "process": ["136"], "position": "PF", "joint": "BW", "direction": "UP",
+      "title": { "pt": "Topo a Topo vertical (136 + Reprise)", "en": "Vertical Butt Weld (136 + back weld)" },
+      "passes": [
+        { "name": { "pt": "Raiz (\"chapa colada\")", "en": "Root (closed gap)" }, "wfs": "6", "volts": "20" },
+        { "name": { "pt": "Enchimento", "en": "Fill" }, "wfs": "6", "volts": "21" },
+        { "name": { "pt": "Capa", "en": "Cap" }, "wfs": "8", "volts": "24" },
+        { "name": { "pt": "Reprise", "en": "Back weld" }, "wfs": "8", "volts": "24" }
+      ]
+    },
+    {
+      "id": "136-pd", "process": ["136"], "position": "PD", "joint": "FW", "direction": "LR",
+      "title": { "pt": "Sobre-cabeça", "en": "Overhead" },
+      "technique": { "pt": "Oscilação em meia-lua.", "en": "Half-moon weave." },
+      "passes": [ { "name": { "pt": "Cordão", "en": "Bead" }, "wfs": "8", "volts": "25" } ]
+    },
+    {
+      "id": "136-ph", "process": ["136"], "position": "PH", "joint": null, "direction": "UP",
+      "title": { "pt": "Tubulação vertical ascendente", "en": "Pipe, vertical up" },
+      "passes": [ { "name": { "pt": "Cordão", "en": "Bead" }, "wfs": "8", "volts": "25" } ]
+    },
+    {
+      "id": "138-geral", "process": ["138"], "position": null, "joint": null,
+      "title": { "pt": "Referência geral", "en": "General reference" },
+      "passes": [
+        { "name": { "pt": "Raiz", "en": "Root" }, "wfs": "7", "volts": "23~24" },
+        { "name": { "pt": "À vista (acabamento)", "en": "Face (finish)" }, "wfs": "6", "volts": "22~22.5" }
+      ]
+    },
+    {
+      "id": "138-maquina-azul", "process": ["138"], "position": null, "joint": null,
+      "title": { "pt": "Máquina Azul (modo globular)", "en": "Blue machine (globular mode)" },
+      "passes": [
+        { "name": { "pt": "Raiz (ajuste 3 e C)", "en": "Root (setting 3 and C)" }, "wfs": "4.2", "volts": "18.9", "amps": "160" },
+        { "name": { "pt": "Encher (ajuste 3 e C)", "en": "Fill (setting 3 and C)" }, "wfs": "4.6" }
+      ]
+    },
+    {
+      "id": "hib-pc-bw", "process": ["138", "136"], "position": "PC", "joint": "BW",
+      "title": { "pt": "Híbrido: raiz 138 + enchimento e capa 136", "en": "Hybrid: 138 root + 136 fill and cap" },
+      "passes": [
+        { "name": { "pt": "Raiz", "en": "Root" }, "process": "138", "wfs": "4", "volts": "17" },
+        { "name": { "pt": "Enchimento", "en": "Fill" }, "process": "136", "wfs": "8", "volts": "25.5" },
+        { "name": { "pt": "Capa", "en": "Cap" }, "process": "136", "wfs": "7", "volts": "24" }
+      ]
+    },
+    {
+      "id": "hib-pf-bw", "process": ["138", "136"], "position": "PF", "joint": "BW", "direction": "UP",
+      "title": { "pt": "Híbrido: raiz 138 + enchimento e capa 136", "en": "Hybrid: 138 root + 136 fill and cap" },
+      "passes": [
+        { "name": { "pt": "Raiz", "en": "Root" }, "process": "138", "wfs": "2.5", "volts": "17", "note": { "pt": "Alternativa: 2.6 | 17 V.", "en": "Alternative: 2.6 | 17 V." } },
+        { "name": { "pt": "Enchimento", "en": "Fill" }, "process": "136", "wfs": "6", "volts": "21" },
+        { "name": { "pt": "Capa", "en": "Cap" }, "process": "136", "wfs": "8", "volts": "24" }
+      ]
+    },
+    {
+      "id": "111-pa-bw", "process": ["111"], "position": "PA", "joint": "BW",
+      "title": { "pt": "Topo a Topo plano", "en": "Flat Butt Weld" },
+      "passes": [
+        { "name": { "pt": "Raiz / 1º cordão", "en": "Root / bead 1" }, "diameter": "2,5", "amps": "70~80", "note": { "pt": "Até 110 A.", "en": "Up to 110 A." } },
+        { "name": { "pt": "2º cordão e Capa", "en": "Bead 2 and Cap" }, "diameter": "3,0", "amps": "90~120" }
+      ]
+    },
+    {
+      "id": "111-pb", "process": ["111"], "position": "PB", "joint": "FW",
+      "title": { "pt": "Ângulo horizontal — chapa a 90°", "en": "Horizontal fillet — 90° plate" },
+      "passes": [ { "name": { "pt": "Raiz + 2 à vista", "en": "Root + 2 face beads" }, "diameter": "2,5", "amps": "95" } ]
+    },
+    {
+      "id": "111-pc", "process": ["111"], "position": "PC", "joint": "BW", "direction": "LR",
+      "title": { "pt": "Horizontal", "en": "Horizontal groove" },
+      "passes": [
+        { "name": { "pt": "Raiz", "en": "Root" }, "diameter": "2,5", "amps": "75" },
+        { "name": { "pt": "2 à vista", "en": "2 face beads" }, "diameter": "2,5", "amps": "90" },
+        { "name": { "pt": "Enchimento (2 à vista) e Capa (3 à vista)", "en": "Fill (2 beads) and Cap (3 beads)" }, "diameter": "3,0", "amps": "110" }
+      ]
+    },
+    {
+      "id": "111-pf-fw", "process": ["111"], "position": "PF", "joint": "FW", "direction": "UP",
+      "title": { "pt": "Filete vertical ascendente", "en": "Vertical up fillet" },
+      "technique": { "pt": "Raiz circular + enchimento por pontos.", "en": "Circular root + stitched fill." },
+      "passes": [
+        { "name": { "pt": "Ø 2,5", "en": "Ø 2.5" }, "diameter": "2,5", "amps": "90~110" },
+        { "name": { "pt": "Ø 3,5", "en": "Ø 3.5" }, "diameter": "3,5", "amps": "100~120" }
+      ]
+    },
+    {
+      "id": "111-pf-bw", "process": ["111"], "position": "PF", "joint": "BW", "direction": "UP",
+      "title": { "pt": "Topo a Topo vertical", "en": "Vertical Butt Weld" },
+      "passes": [ { "name": { "pt": "Raiz, Enchimento e Capa", "en": "Root, Fill and Cap" }, "diameter": "3,0 / 3,5", "amps": "75~80" } ]
+    },
+    {
+      "id": "111-pd", "process": ["111"], "position": "PD", "joint": "FW", "direction": "LR",
+      "title": { "pt": "Sobre-cabeça", "en": "Overhead" },
+      "technique": { "pt": "Avanço da esquerda para a direita. Sem parâmetros anotados.", "en": "Travel left to right. No parameters noted." },
+      "passes": []
+    },
+    {
+      "id": "111-ph", "process": ["111"], "position": "PH", "joint": null, "direction": "UP",
+      "title": { "pt": "Tubulação vertical ascendente (4 partes)", "en": "Pipe vertical up (4 segments)" },
+      "passes": [ { "name": { "pt": "4 partes", "en": "4 segments" }, "diameter": "2,5", "amps": "80" } ]
+    },
+    {
+      "id": "141-ref", "process": ["141"], "position": null, "joint": null, "gasFlow": "8",
+      "title": { "pt": "TIG — referência tubo / peça Ø 14 mm, altura 60 mm", "en": "TIG — reference tube / part Ø 14 mm, 60 mm high" },
+      "technique": { "pt": "Árgon 100% a 8 L/min. Corrente: ~20 A por cada 1 mm de espessura.", "en": "100% Argon at 8 L/min. Current: ~20 A per 1 mm of thickness." },
+      "passes": []
+    }
+  ]
+}
