@@ -3,33 +3,14 @@ import { buildIndex, search } from '../search.js';
 import { posLabel } from '../calc.js';
 import { jointSvg } from '../svg.js';
 import { icon } from '../icons.js';
+import { modules } from '../modules.js';
 
 const TYPE = {
   preset: ['Preset', 'Preset'], consumable: ['Consumível', 'Consumable'], position: ['Posição', 'Position'],
   defect: ['Defeito', 'Defect'], term: ['Glossário', 'Glossary'], standard: ['Norma', 'Standard'], grind: ['Rebarbar', 'Grinding'],
 };
 
-const MODULES = () => [
-  ['#/calc', 'calc', t('Calcular', 'Calculate'), t('Material, espessura e processo', 'Material, thickness, process')],
-  ['#/presets', 'presets', t('Presets de Oficina', 'Shop Presets'), t('Os seus ajustes de bancada', 'Your bench settings')],
-  ['#/positions', 'positions', t('Posições e Sentido', 'Positions & Travel'), 'AWS / ISO 6947'],
-  ['#/equiv', 'equiv', t('Equivalências', 'Equivalences'), t('Posições ISO ↔ AWS', 'ISO ↔ AWS positions')],
-  ['#/cost', 'cost', t('Custo de Soldagem', 'Welding Cost'), t('Por metro e por hora', 'Per metre and per hour')],
-  ['#/jobs', 'jobs', t('Obras e Registos', 'Jobs & Logs'), t('Horas, metros, inspeção, CSV', 'Hours, metres, inspection, CSV')],
-  ['#/grind', 'grind', t('Rebarbar?', 'Grind?'), t('Quando sim, quando não', 'When yes, when not')],
-  ['#/decoder', 'labels', t('Rótulos', 'Labels'), t('Cada letra e número', 'Every letter and number')],
-  ['#/norms', 'standards', t('Normas', 'Standards'), 'ISO · EN · AWS · ASME'],
-  ['#/qual', 'qual', t('Prova de Soldador', 'Welder Test'), 'ISO 9606-1'],
-  ['#/criteria', 'criteria', t('Aceitação', 'Acceptance'), 'ISO 5817 · AWS D1.1'],
-  ['#/defects', 'defects', t('Defeitos', 'Defects'), t('Causa e solução', 'Cause and fix')],
-  ['#/preheat', 'preheat', t('Pré-aquecimento', 'Preheat'), 'EN 1011-2'],
-  ['#/heat', 'heat', t('Aporte Térmico', 'Heat Input'), 'kJ/mm'],
-  ['#/consume', 'consume', t('Consumo', 'Consumption'), t('Arame e gás', 'Wire and gas')],
-  ['#/glossary', 'glossary', t('Glossário', 'Glossary'), 'PT · EN'],
-  ['#/notes', 'notes', t('Minhas Notas', 'My Notes'), t('Fotos, qualificações, backup', 'Photos, qualifications, backup')],
-];
-
-const grid = () => `<div class="grid">${MODULES()
+const grid = () => `<div class="grid">${modules()
   .map(([href, name, title, sub]) => `<a class="tile" href="${href}"><span class="icon">${icon(name)}</span><strong>${title}</strong><small>${sub}</small></a>`)
   .join('')}</div>`;
 

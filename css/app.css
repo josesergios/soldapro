@@ -216,3 +216,71 @@ figure { margin: 0; text-align: center; font-size: .85rem; }
 .wire.copper { background: linear-gradient(#f0a972, #9a5527); }
 .wire.silver { background: linear-gradient(#f1f4f8, #7d8797); }
 .wire.coated { background: linear-gradient(90deg, #8d8f94 0 82%, #d8dde6 82%); }
+
+/* ---- Wide screens (computer): side menu, columns, result beside the form ------------------------- */
+#side { display: none; }
+html { scrollbar-color: var(--line) var(--bg); }
+@media (hover: hover) {
+  .tile:hover, .result:hover, .card.preset:hover { border-color: var(--accent); }
+  .chip:hover { border-color: var(--accent); }
+  .btn:hover { filter: brightness(1.1); }
+  header button:hover, .icon-btn:hover { border-color: var(--accent); }
+}
+
+@media (min-width: 900px) {
+  body { padding-left: 250px; font-size: 16px; }
+  #nav { display: none; }
+  main { max-width: 1060px; padding: 24px 32px 56px; }
+  header { padding: 14px 32px; }
+  header .brand { display: none; }
+  h1 { font-size: 1.35rem; }
+
+  #side { display: block; position: fixed; z-index: 6; inset: 0 auto 0 0; width: 250px; overflow-y: auto; padding: 14px 10px 32px; background: var(--card); border-right: 1px solid var(--line); }
+  #side h2 { margin: 18px 10px 6px; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  #side a { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 6px 10px; border-radius: 10px; text-decoration: none; color: var(--text); }
+  #side a:hover { background: #0b111c; }
+  #side a[aria-current="page"] { background: #0b111c; box-shadow: inset 3px 0 var(--accent); color: var(--accent); font-weight: 700; }
+  #side .ico { width: 22px; height: 22px; flex: none; }
+  #side .side-home { font-size: 1.2rem; min-height: 52px; margin-bottom: 4px; }
+
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .tile { min-height: 130px; }
+  .search { max-width: 640px; }
+
+  /* Lists of cards in two columns. Anything that is not a card (titles, chips, inputs) spans the row. */
+  [data-route="defects"] #main > div, [data-route="grind"] #g, [data-route="presets"] #p, [data-route="norms"] #main > div,
+  [data-route="positions"] #v, #list, #results {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; align-items: start;
+  }
+  [data-route="defects"] #main > div > :not(.card), [data-route="grind"] #g > :not(.card), [data-route="presets"] #p > :not(.card),
+  [data-route="norms"] #main > div > :not(.card), [data-route="positions"] #v > :not(.card),
+  .filters, form.card, .card.preset[open] { grid-column: 1 / -1; }
+  #list > .muted, #results > .muted { grid-column: 1 / -1; }
+
+  /* Form on the left, the result stays in view on the right. */
+  [data-route="calc"] #c, [data-route="cost"] #k, [data-route="consume"] #k, [data-route="preheat"] #ph, [data-route="qual"] #q {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 32px; align-items: start;
+  }
+  [data-route="calc"] #c > *, [data-route="cost"] #k > *, [data-route="consume"] #k > *, [data-route="preheat"] #ph > *, [data-route="qual"] #q > * { grid-column: 1; }
+  [data-route="calc"] #c > #out, [data-route="cost"] #k > #out, [data-route="consume"] #k > #out, [data-route="preheat"] #ph > #out, [data-route="qual"] #q > #out {
+    grid-column: 2; grid-row: 1 / span 60; position: sticky; top: 84px; max-height: calc(100vh - 108px); overflow-y: auto; margin-top: 12px;
+  }
+
+  .doc { max-width: 760px; margin-inline: auto; font-size: 1.1rem; }
+  .readbar { top: 62px; max-width: 760px; margin-inline: auto; }
+  .eqwrap { max-width: 900px; }
+  .sketch { max-height: 300px; }
+  .art .sketch { max-height: 340px; }
+  .weaves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  dialog#sheet { max-width: 760px; height: 84vh; margin: auto; border: 1px solid var(--line); border-radius: 18px; }
+  .btn { width: auto; min-width: 220px; }
+  .row .btn, .card > .btn, form .btn { min-width: 0; }
+  .card > .btn, .result-card .btn, form > .btn, .row > .btn { width: auto; }
+}
+
+@media (min-width: 1300px) {
+  main { max-width: 1180px; }
+  .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  #list, #results, [data-route="defects"] #main > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

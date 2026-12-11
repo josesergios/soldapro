@@ -1,5 +1,6 @@
 import { t, prefs, setPref, $ } from './core.js';
 import { icon } from './icons.js';
+import { modules, GROUPS } from './modules.js';
 import * as store from './store.js';
 import { home, more } from './views/home.js';
 import { calcView } from './views/calc.js';
@@ -109,6 +110,15 @@ function route() {
   return [ROUTES[name] ? name : '', args.map(decodeURIComponent)];
 }
 
+/** Side menu for wide screens (hidden by CSS on phones). */
+function renderSide(name) {
+  const groups = GROUPS();
+  const items = modules();
+  $('#side').innerHTML = `<a class="side-home" href="#/" ${name === '' ? 'aria-current="page"' : ''}>${icon('home')}<strong>SoldaPro</strong></a>` +
+    Object.entries(groups).map(([key, label]) => `<h2>${label}</h2>${items.filter((m) => m[4] === key)
+      .map(([href, ico, title]) => `<a href="${href}" ${href === `#/${name}` ? 'aria-current="page"' : ''}>${icon(ico)}<span>${title}</span></a>`).join('')}`).join('');
+}
+
 async function render({ keepScroll = false } = {}) {
   const [name, args] = route();
   const [view, title] = ROUTES[name];
@@ -122,6 +132,8 @@ async function render({ keepScroll = false } = {}) {
   db.standards = [...own, ...db.baseStandards.filter((s) => !(prefs.hidden || []).includes(s.id))];
   db.allPresets = [...db.custom.sort((a, b) => b.updated - a.updated), ...db.presets];
   document.documentElement.lang = prefs.lang === 'en' ? 'en' : 'pt';
+  document.body.dataset.route = name || 'home';
+  renderSide(name);
   $('#title').textContent = t(title);
   $('#lang').textContent = prefs.lang === 'pt' ? 'EN' : 'PT';
   $('#cheat').setAttribute('aria-label', t('Colinha ISO ↔ AWS', 'ISO ↔ AWS cheat sheet'));
@@ -141,6 +153,16 @@ $('#lang').addEventListener('click', () => {
   render({ keepScroll: true });
 });
 window.addEventListener('hashchange', () => render());
+
+// "/" jumps to the search box on the current screen (like most sites on a computer).
+window.addEventListener('keydown', (ev) => {
+  if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest?.('input, textarea, select, dialog')) return;
+  const box = $('#main input[type="search"]');
+  if (!box) return;
+  ev.preventDefault();
+  box.focus();
+  box.select();
+});
 
 load()
   .then((data) => {
