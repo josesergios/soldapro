@@ -1,6 +1,7 @@
 import { t, prefs, setPref, applyTheme, $ } from './core.js';
 import { icon } from './icons.js';
-import { modules, GROUPS } from './modules.js';
+import { modules, GROUPS, tabsFor, tileOf } from './modules.js';
+import { current, shade, symbols, convert, checklist, quiz, about } from './views/learn.js';
 import * as store from './store.js';
 import { home, more } from './views/home.js';
 import { calcView } from './views/calc.js';
@@ -56,6 +57,13 @@ const ROUTES = {
   glossary: [glossary, ['Glossário', 'Glossary']],
   notes: [notes, ['Minhas Notas', 'My Notes']],
   more: [more, ['Mais', 'More']],
+  current: [current, ['Corrente e Estufa', 'Current and Oven']],
+  shade: [shade, ['Tonalidade da Máscara', 'Lens Shade']],
+  symbols: [symbols, ['Símbolos de Soldadura', 'Welding Symbols']],
+  convert: [convert, ['Conversões', 'Conversions']],
+  checklist: [checklist, ['Antes de Soldar', 'Before Welding']],
+  quiz: [quiz, ['Treino ISO ↔ AWS', 'ISO ↔ AWS Training']],
+  about: [about, ['Sobre os Dados', 'About the Data']],
 };
 
 // Standards that each screen relies on, shown at the bottom so a PDF can be attached to each one.
@@ -116,7 +124,7 @@ function renderSide(name) {
   const items = modules();
   $('#side').innerHTML = `<a class="side-home" href="#/" ${name === '' ? 'aria-current="page"' : ''}>${icon('home')}<strong>SoldaPro</strong></a>` +
     Object.entries(groups).map(([key, label]) => `<h2>${label}</h2>${items.filter((m) => m[4] === key)
-      .map(([href, ico, title]) => `<a href="${href}" ${href === `#/${name}` ? 'aria-current="page"' : ''}>${icon(ico)}<span>${title}</span></a>`).join('')}`).join('');
+      .map(([href, ico, title]) => `<a href="${href}" ${href === tileOf(name) ? 'aria-current="page"' : ''}>${icon(ico)}<span>${title}</span></a>`).join('')}`).join('');
 }
 
 async function render({ keepScroll = false } = {}) {
@@ -137,7 +145,6 @@ async function render({ keepScroll = false } = {}) {
   document.body.dataset.route = name || 'home';
   renderSide(name);
   $('#title').textContent = t(title);
-  $('#lang').textContent = prefs.lang === 'pt' ? 'EN' : 'PT';
   $('#theme').textContent = prefs.theme === 'light' ? '🌙' : '☀️';
   $('#theme').setAttribute('aria-label', prefs.theme === 'light' ? t('Mudar para tema escuro', 'Switch to dark theme') : t('Mudar para tema claro (sol)', 'Switch to light theme (sun)'));
   $('#cheat').setAttribute('aria-label', t('Colinha ISO ↔ AWS', 'ISO ↔ AWS cheat sheet'));
@@ -148,16 +155,19 @@ async function render({ keepScroll = false } = {}) {
   const el = document.createElement('div');
   $('#main').replaceChildren(el);
   await view(el, db, args, () => render({ keepScroll: true }));
+  // Sub-pages (edit forms, one item) have their own back button; selector routes still get the tabs.
+  if ((!args.length || ['positions', 'glossary', 'decoder'].includes(name)) && el.isConnected) el.insertAdjacentHTML('afterbegin', tabsFor(name));
+  // Last screens opened, for the home page (by tile, so tabs of one tile count once).
+  if (name && name !== 'more' && name !== 'about') {
+    const tile = tileOf(name);
+    if (modules().some((m) => m[0] === tile)) setPref('recent', [tile, ...(prefs.recent || []).filter((x) => x !== tile)].slice(0, 4));
+  }
   if (REFS[name] && !(name === 'presets' && args[0])) el.insertAdjacentHTML('beforeend', relatedNorms(db, REFS[name]));
   window.scrollTo(0, keepScroll ? y : 0);
 }
 
 $('#theme').addEventListener('click', () => {
   applyTheme(prefs.theme === 'light' ? 'dark' : 'light');
-  render({ keepScroll: true });
-});
-$('#lang').addEventListener('click', () => {
-  setPref('lang', prefs.lang === 'pt' ? 'en' : 'pt');
   render({ keepScroll: true });
 });
 window.addEventListener('hashchange', () => render());

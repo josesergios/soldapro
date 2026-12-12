@@ -1,6 +1,7 @@
 // Acceptance criteria and defect guide.
-import { t, esc, $, chips, onChips } from '../core.js';
+import { t, esc, $, chips, onChips, caution } from '../core.js';
 import * as store from '../store.js';
+import { norm } from '../search.js';
 import { isoLimit, throat } from '../calc.js';
 import { defectSvg } from '../svg.js';
 
@@ -82,7 +83,7 @@ export function criteria(el, db, args, rerender) {
   if (args[0] === 'edit') return limitForm(el, db, args[1]);
   const fw = state.joint === 'FW';
   el.innerHTML = `<div id="k">
-    <p class="warn">⚠️ ${t(db.criteria.disclaimer)}</p>
+    ${caution('Resumo não conferido. Para aceitar ou rejeitar, vale a norma em vigor e a WPS.', 'Unchecked summary. To accept or reject, the current standard and the WPS rule.')}
     ${chips('joint', [['BW', 'BW — Butt Weld / Topo a Topo'], ['FW', 'FW — Fillet Weld / Ângulo']], state.joint)}
     ${field('thickness', t('Espessura t (mm)', 'Thickness t (mm)'))}
     ${field('width', t('Largura do cordão b (mm)', 'Weld width b (mm)'))}
@@ -110,8 +111,25 @@ export function criteria(el, db, args, rerender) {
   refresh();
 }
 
-export function defects(el, db) {
-  el.innerHTML = db.defects
+const D = { query: '', kind: 'all' };
+export function defects(el, db, args, rerender) {
+  el.innerHTML = `<div id="df">
+    <input type="search" class="search" id="dq" value="${esc(D.query)}" placeholder="${t('Buscar: poros, respingos, mordedura…', 'Search: pores, spatter, undercut…')}" aria-label="${t('Buscar defeitos', 'Search defects')}">
+    ${chips('kind', [['all', t('Todos', 'All')], ['bench', t('Na bancada', 'At the bench')], ['iso', 'ISO 6520']], D.kind)}
+    <div id="list"></div></div>`;
+  const show = () => {
+    D.query = $('#dq', el).value;
+    const words = norm(D.query).split(/\s+/).filter(Boolean);
+    const found = db.defects.filter((d) => (D.kind === 'all' || (D.kind === 'bench' ? d.bench : d.code !== '—'))
+      && words.every((w) => norm(`${d.code} ${d.name.pt} ${d.name.en} ${d.tags} ${d.desc.pt} ${d.cause.pt} ${d.fix.pt}`).includes(w)));
+    $('#list', el).innerHTML = found.length ? cards(found) : `<p class="muted">${t('Nada encontrado.', 'Nothing found.')}</p>`;
+  };
+  $('#dq', el).addEventListener('input', show);
+  onChips($('#df', el), (name, v) => { D[name] = v; rerender(); });
+  show();
+}
+
+const cards = (list) => list
     .map((d) => `<section class="card">
       <h3><span class="badge">${d.code === '—' ? t('Bancada', 'Bench') : d.code}</span> ${d.name.pt}<small>${d.name.en}</small></h3>
       ${defectSvg(d.draw, t(d.name))}
@@ -120,4 +138,3 @@ export function defects(el, db) {
       <p class="fix"><b>${t('Solução', 'Fix')}:</b> ${t(d.fix)}</p>
     </section>`)
     .join('');
-}

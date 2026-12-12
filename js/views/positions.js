@@ -23,7 +23,6 @@ export function positions(el, db, [tab, iso], rerender) {
   const special = ['H-L045', 'J-L045'].includes(pos.iso);
 
   el.innerHTML = `<div id="v">
-    <a class="btn secondary" href="#/equiv">${t('Equivalências ISO ↔ AWS (tabela)', 'ISO ↔ AWS equivalences (table)')}</a>
     ${posKey()}
     ${chips('tab', [['BW', t('BW · Chapas', 'BW · Plates')], ['FW', t('FW · Filetes', 'FW · Fillets')], ['PIPE', t('Pipe · Tubos', 'Pipe')]], state.tab)}
     ${chips('iso', inTab.map((p) => [p.iso, `${p.iso}<small class="aws">${p.aws}</small>`]), pos.iso)}

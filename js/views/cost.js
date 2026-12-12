@@ -60,7 +60,7 @@ export function cost(el, db, args, rerender) {
   const dias = WIRE_DIAMETERS[S.process] || [];
   if (dias.length && !dias.includes(S.diameter)) S.diameter = dias[Math.min(2, dias.length - 1)];
   el.innerHTML = `<div id="k">
-    <p class="warn">⚠️ ${t('Os preços iniciais são exemplos: ponha os seus. Tudo fica guardado só neste aparelho.', 'The starting prices are examples: enter yours. Everything stays on this device.')}</p>
+    <p class="caution">⚠️ ${t('Preços de exemplo: ponha os seus. Fica só neste aparelho.', 'Example prices: enter yours. Stays on this device.')}</p>
     <h2>${t('O trabalho', 'The job')}</h2>
     ${chips('process', ['111', '135', '136', '138', '141'].map((p) => [p, p]), S.process)}
     ${chips('material', [['steel', t('Aço carbono', 'Carbon steel')], ['stainless', 'Inox'], ['alu', t('Alumínio', 'Aluminium')]], S.material)}

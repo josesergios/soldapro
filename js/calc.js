@@ -153,3 +153,56 @@ export function costModel({ area, lengthM, material, process, diameter, wfs, dep
   const price = direct * (1 + overhead / 100) * (1 + margin / 100);
   return { ...c, gasLiters, arcHours, hours, hoursPerM: hours / lengthM, parts, direct, price, perM: price / lengthM, perHour: price / hours };
 }
+
+// ---- Unit conversions ------------------------------------------------------------------------------
+/** Reads inches written as "3/32", "1 1/4", "0.125" or "0,125". Returns null when it is not a number. */
+export function parseInch(text) {
+  const s = String(text ?? '').trim().replace(',', '.').replace(/["”]|pol|in$/gi, '').trim();
+  if (!s) return null;
+  const m = s.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/);
+  if (m) return Number(m[3]) > 0 ? (Number(m[1] || 0) + Number(m[2]) / Number(m[3])) : null;
+  return /^\d*\.?\d+$/.test(s) ? Number(s) : null;
+}
+export const inchToMm = (inch) => inch * 25.4;
+/** Nearest fraction of an inch in 1/64 steps, reduced: 2.38 mm → "3/32". */
+export function mmToFraction(mm) {
+  let n = Math.round((mm / 25.4) * 64);
+  let d = 64;
+  if (n === 0) return '0';
+  while (n % 2 === 0 && d > 1) { n /= 2; d /= 2; }
+  const whole = Math.floor(n / d);
+  const rest = n % d;
+  return d === 1 ? `${n}` : whole ? `${whole} ${rest}/${d}` : `${rest}/${d}`;
+}
+export const barToPsi = (bar) => bar * 14.5038;
+export const psiToBar = (psi) => psi / 14.5038;
+/** 1 cubic foot per hour = 0.4719 L/min. */
+export const lpmToCfh = (lpm) => lpm / 0.471947;
+export const cfhToLpm = (cfh) => cfh * 0.471947;
+export const cToF = (c) => (c * 9) / 5 + 32;
+export const fToC = (f) => ((f - 32) * 5) / 9;
+
+// ---- ISO 6947 ↔ AWS training --------------------------------------------------------------------
+/** Every ISO position with its AWS name, as asked in the training screen. */
+export const POSITION_PAIRS = [
+  ['PA', 'BW', '1G'], ['PA', 'FW', '1F'], ['PB', 'FW', '2F'], ['PC', 'BW', '2G'], ['PD', 'FW', '4F'], ['PE', 'BW', '4G'],
+  ['PF', 'BW', '3G ↑'], ['PF', 'FW', '3F ↑'], ['PG', 'BW', '3G ↓'], ['PG', 'FW', '3F ↓'],
+  ['PH', 'PIPE', '5G ↑'], ['PJ', 'PIPE', '5G ↓'], ['H-L045', 'PIPE', '6G ↑'], ['J-L045', 'PIPE', '6G ↓'],
+];
+
+/** A question: the right answer plus three different wrong ones, in the order given by rand (0–1). */
+export function quizQuestion(rand = Math.random) {
+  const pick = (list) => list[Math.floor(rand() * list.length)];
+  const [iso, joint, code] = pick(POSITION_PAIRS);
+  const toAws = rand() < 0.5;
+  const answer = toAws ? code : iso;
+  const pool = [...new Set(POSITION_PAIRS.map((p) => (toAws ? p[2] : p[0])))].filter((x) => x !== answer);
+  const wrong = [];
+  while (wrong.length < 3) {
+    const w = pick(pool);
+    if (!wrong.includes(w)) wrong.push(w);
+  }
+  const options = [...wrong];
+  options.splice(Math.floor(rand() * 4), 0, answer);
+  return { iso, joint, code, toAws, answer, options };
+}

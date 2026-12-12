@@ -15,6 +15,8 @@ export const prefs = {
   favs: read('favs', []),
   theme: read('theme', 'dark'),
   hiddenPresets: read('hiddenPresets', []),
+  recent: read('recent', []),
+  pins: read('pins', []),
 };
 export function setPref(key, value) {
   prefs[key] = value;
@@ -37,6 +39,9 @@ export function t(a, b) {
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export const $ = (sel, root = document) => root.querySelector(sel);
+
+/** One short line instead of a long disclaimer, with a link to what was and was not checked. */
+export const caution = (pt, en) => `<p class="caution">⚠️ ${t(pt, en)} <a href="#/about">${t('Porquê?', 'Why?')}</a></p>`;
 
 /** Segmented chip group. Clicking a chip calls the handler bound with onChips. */
 export const chips = (name, options, selected) =>

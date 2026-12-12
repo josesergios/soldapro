@@ -1,5 +1,5 @@
 // Welder test (ISO 9606-1) and preheat (EN 1011-2 method B).
-import { t, $, chips, onChips, bindNumbers, thicknessInput, numField } from '../core.js';
+import { t, $, chips, onChips, bindNumbers, thicknessInput, numField, caution } from '../core.js';
 import { qualRange, cet, preheat, round } from '../calc.js';
 
 const range = (r) => (r[1] === null ? `≥ ${round(r[0], 1)} mm` : `${round(r[0], 1)} – ${round(r[1], 1)} mm`);
@@ -11,7 +11,7 @@ const Q = { product: 'plate', joint: 'BW', thickness: 10, diameter: 60 };
 export function qual(el, db, args, rerender) {
   const bw = Q.joint === 'BW';
   el.innerHTML = `<div id="q">
-    <p class="warn">⚠️ ${t('Resumo da EN ISO 9606-1, não conferido com o texto oficial. Quem decide é o examinador.', 'EN ISO 9606-1 summary, not checked against the official text. The examiner decides.')}</p>
+    ${caution('Resumo não conferido. Quem decide é o examinador.', 'Unchecked summary. The examiner decides.')}
     <h2>${t('Peça de prova', 'Test piece')}</h2>
     ${chips('product', [['plate', t('Chapa', 'Plate')], ['pipe', t('Tubo', 'Pipe')]], Q.product)}
     ${chips('joint', [['BW', 'BW — Topo a topo'], ['FW', 'FW — Ângulo']], Q.joint)}
@@ -59,7 +59,7 @@ const P = { mode: 'cet', cet: 0.32, C: 0.18, Mn: 1.4, Mo: 0, Cr: 0, Cu: 0, Ni: 0
 
 export function preheatView(el, db, args, rerender) {
   el.innerHTML = `<div id="ph">
-    <p class="warn">⚠️ ${t('Estimativa pelo método B da EN 1011-2 (CET). Se a WPS indicar pré-aquecimento, vale a WPS.', 'Estimate by EN 1011-2 method B (CET). If the WPS sets a preheat, the WPS rules.')}</p>
+    ${caution('Estimativa (EN 1011-2, método B). Se a WPS indicar, vale a WPS.', 'Estimate (EN 1011-2 method B). If the WPS says, the WPS rules.')}
     <h2>${t('Carbono equivalente', 'Carbon equivalent')}</h2>
     ${chips('mode', [['cet', t('Sei o CET', 'I know the CET')], ['chem', t('Pela composição (certificado 3.1)', 'From chemistry (3.1 certificate)')]], P.mode)}
     ${P.mode === 'cet' ? numField('cet', 'CET (%)', P.cet, 'min="0" max="1" step="0.01"')

@@ -1,5 +1,6 @@
 // Universal search. Pure module.
 import { aws, posLabel } from './calc.js';
+import { TOPICS, SYNONYMS } from './topics.js';
 
 export const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -38,6 +39,7 @@ export function buildIndex(db) {
   for (const g of db.grinding?.items || []) {
     add('grind', { pt: `Rebarbar? ${g.when.pt}`, en: `Grind? ${g.when.en}` }, g.how, '#/grind', `rebarbar retificar esmerilhar lixar grind ${g.tags || ''} ${both(g.why)}`);
   }
+  for (const topic of TOPICS) add('topic', topic.title, null, topic.route, topic.keys);
   for (const t of db.terms) {
     add('term', { pt: `${t.abbr} — ${t.pt}`, en: `${t.abbr} — ${t.en}` }, null, `#/glossary/${encodeURIComponent(t.abbr === '—' ? t.en : t.abbr)}`, `${t.pt} ${t.en}`);
   }
@@ -49,9 +51,10 @@ export function search(index, query, limit = 30) {
   const words = norm(query).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   const compact = words.join('');
+  const alts = (w) => [w, ...(SYNONYMS[w] || []).map(norm)];
   return index
-    .filter((e) => words.every((w) => e.key.includes(w)) || (compact.length > 3 && e.key.replace(/\s+/g, '').includes(compact)))
-    .map((e) => ({ e, score: words.filter((w) => norm(both(e.title)).includes(w)).length }))
+    .filter((e) => words.every((w) => alts(w).some((a) => e.key.includes(a))) || (compact.length > 3 && e.key.replace(/\s+/g, '').includes(compact)))
+    .map((e) => ({ e, score: words.filter((w) => alts(w).some((x) => norm(both(e.title)).includes(x))).length + (e.type === 'topic' ? 0.5 : 0) }))
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map((x) => x.e);

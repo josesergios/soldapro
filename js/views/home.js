@@ -3,16 +3,26 @@ import { buildIndex, search } from '../search.js';
 import { posLabel } from '../calc.js';
 import { jointSvg } from '../svg.js';
 import { icon } from '../icons.js';
-import { modules } from '../modules.js';
+import { modules, GROUPS } from '../modules.js';
 
 const TYPE = {
   preset: ['Preset', 'Preset'], consumable: ['Consumível', 'Consumable'], position: ['Posição', 'Position'],
-  defect: ['Defeito', 'Defect'], term: ['Glossário', 'Glossary'], standard: ['Norma', 'Standard'], grind: ['Rebarbar', 'Grinding'],
+  defect: ['Defeito', 'Defect'], term: ['Glossário', 'Glossary'], standard: ['Norma', 'Standard'], grind: ['Rebarbar', 'Grinding'], topic: ['Consulta', 'Reference'],
 };
 
-const grid = () => `<div class="grid">${modules()
-  .map(([href, name, title, sub]) => `<a class="tile" href="${href}"><span class="icon">${icon(name)}</span><strong>${title}</strong><small>${sub}</small></a>`)
-  .join('')}</div>`;
+const tile = ([href, name, title, sub]) => `<a class="tile" href="${href}"><span class="icon">${icon(name)}</span><strong>${title}</strong><small>${sub}</small></a>`;
+/** All screens, in their groups. */
+const grid = () => Object.entries(GROUPS())
+  .map(([key, label]) => `<h2 class="group">${label}</h2><div class="grid">${modules().filter((m) => m[4] === key).map(tile).join('')}</div>`).join('');
+
+/** Pinned screens and the last ones opened, above everything else. */
+function shortcuts() {
+  const all = modules();
+  const pins = (prefs.pins || []).map((h) => all.find((m) => m[0] === h)).filter(Boolean);
+  const recent = (prefs.recent || []).filter((h) => !(prefs.pins || []).includes(h)).map((h) => all.find((m) => m[0] === h)).filter(Boolean);
+  return `${pins.length ? `<h2 class="group">★ ${t('Fixados', 'Pinned')}</h2><div class="grid">${pins.map(tile).join('')}</div>` : ''}
+    ${recent.length ? `<h2 class="group">${t('Consultados por último', 'Recently opened')}</h2><div class="chips recent">${recent.map(([href, name, title]) => `<a class="chip" href="${href}">${icon(name)} ${title}</a>`).join('')}</div>` : ''}`;
+}
 
 const card = (r) => `<a class="result${r.art ? ' pic' : ''}" href="${r.route}">${r.art ? jointSvg(r.art, esc(t(r.title))) : ''}<span>${r.type ? `<span class="tag">${t(TYPE[r.type])}</span>` : ''}<strong>${colorize(esc(t(r.title)))}</strong>${r.sub ? `<small>${colorize(esc(t(r.sub)))}</small>` : ''}</span></a>`;
 
@@ -34,7 +44,7 @@ export function home(el, db) {
     <input type="search" id="q" class="search" autocomplete="off" value="${esc(query)}"
       placeholder="${t('Buscar: 136, PF, E7018, 9606, rebarbar…', 'Search: 136, PF, E7018, 9606, grind…')}" aria-label="${t('Busca universal', 'Universal search')}">
     <div id="results" aria-live="polite"></div>
-    <div id="menu">${favourites(db)}${grid()}
+    <div id="menu">${shortcuts()}${favourites(db)}${grid()}
       <p class="rule"><strong>${t('Regra de ouro', 'Golden rule')}:</strong> ${t('Tem escória (111, 136)? PUXA. Não tem (135, 138, 141)? EMPURRA — salvo se a WPS mandar.', 'Slag (111, 136)? DRAG. No slag (135, 138, 141)? PUSH — unless the WPS says otherwise.')}</p>
     </div>`;
   const input = $('#q', el);
@@ -49,7 +59,13 @@ export function home(el, db) {
 }
 
 export function more(el, db, args, rerender) {
+  const pins = prefs.pins || [];
   el.innerHTML = `${grid()}
+    <section class="card" id="pin-card">
+      <h2>★ ${t('Fixar no início', 'Pin to home')}</h2>
+      <p class="muted">${t('Os ecrãs marcados aparecem no topo do início.', 'Marked screens show at the top of home.')}</p>
+      <div class="chips">${modules().map(([href, name, title]) => `<button type="button" class="chip" data-pin="${href}" aria-pressed="${pins.includes(href)}">${icon(name)} ${title}</button>`).join('')}</div>
+    </section>
     <section class="card" id="lang-card">
       <h2>${t('Idioma', 'Language')}</h2>
       ${chips('lang', [['pt', 'Português'], ['en', 'English']], prefs.lang)}
@@ -58,6 +74,13 @@ export function more(el, db, args, rerender) {
       <h2>${t('Tema', 'Theme')}</h2>
       ${chips('theme', [['dark', t('Escuro', 'Dark')], ['light', t('Claro (ao sol)', 'Light (in the sun)')]], prefs.theme)}
     </section>`;
+  $('#pin-card', el).addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-pin]');
+    if (!b) return;
+    const href = b.dataset.pin;
+    setPref('pins', pins.includes(href) ? pins.filter((x) => x !== href) : [...pins, href]);
+    rerender();
+  });
   onChips($('#lang-card', el), (name, v) => {
     setPref(name, v);
     rerender();

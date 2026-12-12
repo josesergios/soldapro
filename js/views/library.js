@@ -42,7 +42,7 @@ function listView(el, db, rerender) {
       ${chips('cat', [['all', t('Todos', 'All')], ...Object.entries(CATS).map(([k, v]) => [k, t(v)])], L.cat)}</details>
     ${chips('free', [['all', t('Todas', 'All')], ['mine', t('Só as minhas', 'Mine only')], ['yes', t('Com texto grátis', 'Free full text')]], L.free)}
     <div id="list"></div>
-    ${hidden ? `<a class="btn secondary" href="#/norms/hidden">${t('Normas escondidas', 'Hidden standards')} (${hidden})</a>` : ''}
+    <a class="btn secondary" href="#/norms/hidden">${t('Escolher as normas a mostrar', 'Choose standards to show')}${hidden ? ` (${hidden} ${t('escondidas', 'hidden')})` : ''}</a>
     <a class="btn secondary" href="https://www.svets.se/kunskap-tjanster/standards-overview/" target="_blank" rel="noopener">${t('Quadro geral das normas de soldadura (SVETS) ↗', 'Overview chart of welding standards (SVETS) ↗')}</a>
     <p class="muted">${t(db.standardsNote)}</p></div>`;
   const show = () => {
@@ -61,15 +61,16 @@ function listView(el, db, rerender) {
 }
 
 function hiddenView(el, db, rerender) {
-  const list = hiddenNorms(db);
+  const hidden = new Set(prefs.hidden || []);
   el.innerHTML = `<a class="btn secondary" href="#/norms">← ${t('Todas as normas', 'All standards')}</a>
-    <h2>${t('Normas escondidas', 'Hidden standards')}</h2>
-    ${list.length ? list.map((s) => `<div class="card"><strong>${esc(s.code)}</strong> — ${esc(t(s.title))}<button type="button" class="btn secondary" data-restore="${s.id}">${t('Mostrar outra vez', 'Show again')}</button></div>`).join('') : `<p class="muted">${t('Nenhuma norma escondida.', 'No hidden standards.')}</p>`}`;
-  el.addEventListener('click', (ev) => {
-    const b = ev.target.closest('[data-restore]');
-    if (!b) return;
-    setPref('hidden', (prefs.hidden || []).filter((x) => x !== b.dataset.restore));
-    location.hash = '#/norms';
+    <h2>${t('Normas a mostrar', 'Standards to show')}</h2>
+    <p class="muted">${t('Desmarque as que não usa: deixam de aparecer na lista e na busca. Pode voltar a marcar quando quiser.', 'Untick the ones you do not use: they leave the list and the search. Tick again any time.')}</p>
+    <section class="card">${db.baseStandards.map((s) => `<label class="check"><input type="checkbox" data-show="${s.id}" ${hidden.has(s.id) ? '' : 'checked'}> <span><b>${esc(s.code)}</b> — ${esc(t(s.title))}</span></label>`).join('')}</section>`;
+  el.addEventListener('change', (ev) => {
+    const id = ev.target.dataset.show;
+    if (!id) return;
+    if (ev.target.checked) hidden.delete(id); else hidden.add(id);
+    setPref('hidden', [...hidden]);
   });
 }
 
@@ -208,9 +209,12 @@ const VERDICT = { yes: [['SIM', 'YES'], 'ok'], no: [['NÃO', 'NO'], 'no'], depen
 const G = { process: 'all' };
 
 export function grind(el, db, args, rerender) {
-  const items = db.grinding.items.filter((g) => G.process === 'all' || !g.process || g.process.includes(G.process));
+  const words = norm(G.query || '').split(/\s+/).filter(Boolean);
+  const items = db.grinding.items.filter((g) => (G.process === 'all' || !g.process || g.process.includes(G.process))
+    && words.every((w) => norm(`${g.when.pt} ${g.why.pt} ${g.how.pt} ${g.tags || ''}`).includes(w)));
   el.innerHTML = `<div id="g">
     <p class="rule">${t('Regra geral: rebarbar sempre o que atrapalha a fusão (carepa, óxido, escória, crateras). Não rebarbar só por estética.', 'General rule: always grind what spoils fusion (scale, oxide, slag, craters). Do not grind just for looks.')}</p>
+    <input type="search" class="search" id="gq" value="${esc(G.query || '')}" placeholder="${t('Buscar: carepa, galvanizado, raiz…', 'Search: mill scale, galvanised, root…')}" aria-label="${t('Buscar', 'Search')}">
     ${chips('process', [['all', t('Todos', 'All')], ...['111', '135', '136', '138', '141'].map((p) => [p, p])], G.process)}
     ${Object.entries(db.grinding.groups).map(([key, name]) => {
       const group = items.filter((g) => g.group === key);
@@ -225,4 +229,8 @@ export function grind(el, db, args, rerender) {
     G[name] = v;
     rerender();
   });
+  // Typing re-renders the list; keep the cursor in the box.
+  const box = $('#gq', el);
+  box.addEventListener('input', () => { G.query = box.value; rerender(); });
+  if (G.query) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
 }

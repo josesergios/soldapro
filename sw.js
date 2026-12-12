@@ -1,5 +1,5 @@
 // Offline-first service worker. Bump VERSION whenever any file below changes.
-const VERSION = 'soldapro-v35';
+const VERSION = 'soldapro-v36';
 const FILES = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const FILES = [
   './js/modules.js',
   './js/pdftext.js',
   './js/search.js',
+  './js/topics.js',
   './js/store.js',
   './js/svg.js',
   './js/views/calc.js',
@@ -30,6 +31,7 @@ const FILES = [
   './js/views/cost.js',
   './js/views/jobs.js',
   './js/views/tools.js',
+  './js/views/learn.js',
   './seed_data/acceptance_criteria.json',
   './seed_data/consumables.json',
   './seed_data/defects.json',

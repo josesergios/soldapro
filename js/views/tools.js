@@ -71,13 +71,20 @@ export function heat(el, db, args, rerender) {
 }
 
 // ---- Glossary -------------------------------------------------------------
-export function glossary(el, db, [q]) {
-  el.innerHTML = `<input type="search" class="search" id="g" value="${esc(q ? decodeURIComponent(q) : '')}" placeholder="PT / EN / ${t('Sigla', 'Abbreviation')}" aria-label="${t('Buscar no glossário', 'Search glossary')}">
-    <ul class="list" id="out"></ul>`;
+let letter = 'all';
+const firstLetter = (x) => norm(x.abbr !== '—' ? x.abbr : x.pt).replace(/[^a-z0-9]/g, '').charAt(0).toUpperCase();
+
+export function glossary(el, db, [q], rerender) {
+  const letters = [...new Set(db.terms.map(firstLetter))].filter(Boolean).sort();
+  el.innerHTML = `<div id="gl"><input type="search" class="search" id="g" value="${esc(q ? decodeURIComponent(q) : '')}" placeholder="PT / EN / ${t('Sigla', 'Abbreviation')}" aria-label="${t('Buscar no glossário', 'Search glossary')}">
+    <details class="card filters" ${letter !== 'all' ? 'open' : ''}><summary>${t('Letra', 'Letter')}: ${letter === 'all' ? t('todas', 'all') : letter}</summary>
+      ${chips('letter', [['all', t('Todas', 'All')], ...letters.map((l) => [l, l])], letter)}</details>
+    <ul class="list" id="out"></ul></div>`;
+  onChips($('#gl', el), (name, v) => { letter = v; rerender(); });
   const input = $('#g', el);
   const show = () => {
     const query = norm(input.value);
-    const found = db.terms.filter((x) => norm(`${x.abbr} ${x.en} ${x.pt}`).includes(query));
+    const found = db.terms.filter((x) => (letter === 'all' || firstLetter(x) === letter) && norm(`${x.abbr} ${x.en} ${x.pt}`).includes(query));
     $('#out', el).innerHTML = found.length
       ? found.map((x) => `<li><span class="badge ghost">${x.abbr}</span> <b>${x.en}</b><br>${colorize(esc(x.pt))}</li>`).join('')
       : `<li class="muted">${t('Nada encontrado.', 'Nothing found.')}</li>`;
@@ -111,7 +118,7 @@ export async function notes(el, db, [editId], rerender) {
 
   el.innerHTML = `
     <form class="card" id="note">
-      <h2>${editing ? t('Editar nota', 'Edit note') : t('Nova nota / preset', 'New note / preset')}</h2>
+      <h2>${editing ? t('Editar nota', 'Edit note') : t('Nova nota', 'New note')}</h2>
       <label class="field">${t('Título', 'Title')} <input type="text" name="title" required maxlength="200" value="${esc(editing?.title)}"></label>
       <label class="field">${t('Processo / posição', 'Process / position')} <input type="text" name="process" maxlength="20" placeholder="135 PF" value="${esc(editing?.process)}"></label>
       <label class="field">${t('Parâmetros e observações', 'Settings and remarks')} <textarea name="body" rows="4" maxlength="5000">${esc(editing?.body)}</textarea></label>

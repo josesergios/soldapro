@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { aws, ampsRule, throat, heatInput, travelSpeed, isoLimit, travel, mirror, costModel, cet, preheat, weldArea, consumption, qualRange } from '../js/calc.js';
+import { parseInch, inchToMm, mmToFraction, barToPsi, psiToBar, lpmToCfh, cfhToLpm, cToF, fToC, POSITION_PAIRS, quizQuestion, aws, ampsRule, throat, heatInput, travelSpeed, isoLimit, travel, mirror, costModel, cet, preheat, weldArea, consumption, qualRange } from '../js/calc.js';
 import { decode, LEGENDS } from '../js/decoder.js';
 import { buildIndex, search } from '../js/search.js';
 import { reflow, contents } from '../js/reflow.js';
@@ -9,6 +9,8 @@ import { figureFor } from '../js/views/equiv.js';
 import { colorize } from '../js/core.js';
 import { cleanNorm, cleanJob, cleanLog } from '../js/store.js';
 import { toCsv } from '../js/views/jobs.js';
+import { modules, FAMILIES, tileOf } from '../js/modules.js';
+import { TOPICS } from '../js/topics.js';
 
 const root = new URL('../', import.meta.url);
 const json = (n) => JSON.parse(readFileSync(new URL(`seed_data/${n}.json`, root), 'utf8'));
@@ -201,5 +203,55 @@ test('service worker precaches every app file', () => {
     for (const f of readdirSync(new URL(`${dir}/`, root), { withFileTypes: true })) {
       if (f.isFile()) assert.ok(listed.includes(`${dir}/${f.name}`), `not precached: ${dir}/${f.name}`);
     }
+  }
+});
+
+test('unit conversions', () => {
+  assert.equal(parseInch('3/32'), 0.09375);
+  assert.equal(parseInch('1 1/4'), 1.25);
+  assert.equal(parseInch('0,125'), 0.125);
+  assert.equal(parseInch('abc'), null);
+  assert.equal(inchToMm(1), 25.4);
+  assert.equal(mmToFraction(3.2), '1/8');
+  assert.equal(mmToFraction(2.4), '3/32');
+  assert.equal(mmToFraction(31.75), '1 1/4');
+  assert.ok(Math.abs(barToPsi(1) - 14.5) < 0.01 && Math.abs(psiToBar(barToPsi(7)) - 7) < 1e-9);
+  assert.ok(Math.abs(lpmToCfh(10) - 21.19) < 0.01 && Math.abs(cfhToLpm(lpmToCfh(15)) - 15) < 1e-9);
+  assert.equal(cToF(100), 212);
+  assert.equal(fToC(32), 0);
+});
+
+test('ISO ↔ AWS training: pairs agree with the position table, questions are fair', () => {
+  for (const [iso, joint, code] of POSITION_PAIRS) {
+    if (joint !== 'PIPE') assert.equal(code.replace(/\s?[↑↓]/, ''), aws(iso, joint), `${iso} ${joint}`);
+  }
+  let seed = 1;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 200; i++) {
+    const q = quizQuestion(rand);
+    assert.equal(q.options.length, 4);
+    assert.equal(new Set(q.options).size, 4);
+    assert.ok(q.options.includes(q.answer));
+    assert.equal(q.answer, q.toAws ? q.code : q.iso);
+  }
+});
+
+test('search finds the new topics and common synonyms', () => {
+  const index = buildIndex(db);
+  for (const q of ['polaridade', 'amperagem', 'tonalidade', 'simbologia', 'estufa', 'polegada', 'psi', 'checklist', 'esmerilhar', 'respingos', 'eletrodo']) {
+    assert.ok(search(index, q).length > 0, q);
+  }
+});
+
+test('home tiles, tab families and topics point at real screens', () => {
+  const app = readFileSync(new URL('js/app.js', root), 'utf8');
+  const routes = new Set([...app.matchAll(/^\s{2}(\w+): \[/gm)].map((m) => m[1]));
+  const hrefs = modules().map((m) => m[0]);
+  assert.equal(new Set(hrefs).size, hrefs.length, 'no duplicate tiles');
+  for (const href of [...hrefs, ...TOPICS.map((x) => x.route)]) assert.ok(routes.has(href.slice(2)), href);
+  for (const family of FAMILIES()) {
+    for (const [r] of family) assert.ok(routes.has(r), r);
+    assert.ok(hrefs.includes(`#/${family[0][0]}`), `tile for ${family[0][0]}`);
+    for (const [r] of family) assert.equal(tileOf(r), `#/${family[0][0]}`);
   }
 });
