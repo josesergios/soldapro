@@ -1,5 +1,5 @@
 // Welder test (ISO 9606-1) and preheat (EN 1011-2 method B).
-import { t, $, chips, onChips, bindNumbers, thicknessInput, numField, caution } from '../core.js';
+import { t, $, chips, onChips, bindNumbers, thicknessInput, numField, caution, mark } from '../core.js';
 import { qualRange, cet, preheat, round } from '../calc.js';
 
 const range = (r) => (r[1] === null ? `≥ ${round(r[0], 1)} mm` : `${round(r[0], 1)} – ${round(r[1], 1)} mm`);
@@ -46,8 +46,8 @@ export function qual(el, db, args, rerender) {
     const r = qualRange({ joint: Q.joint, t: Q.thickness, D: Q.product === 'pipe' ? Q.diameter : null });
     $('#out', el).innerHTML = !r ? `<p class="muted">${t('Indique a espessura.', 'Enter the thickness.')}</p>`
       : `<h2>${t('Fica qualificado para', 'You will be qualified for')}</h2><dl>
-        <div><dt>${t('Espessura', 'Thickness')}</dt><dd>${range(r.thick)}</dd></div>
-        ${r.dia ? `<div><dt>${t('Diâmetro do tubo', 'Pipe diameter')}</dt><dd>${range(r.dia)}</dd></div>` : ''}</dl>${Q.joint === 'BW' && Q.thickness >= 12 ? `<p class="warn">⚠️ ${t('Não conferido (t ≥ 12 mm): fontes públicas dão ≥ 3 mm na maioria; o app mostra ≥ 5 mm. Confirme com o examinador.', 'Not verified (t ≥ 12 mm): most public sources give ≥ 3 mm; the app shows ≥ 5 mm. Confirm with the examiner.')}</p>` : ''}`;
+        <div><dt>${t('Espessura', 'Thickness')}<br>${mark(Q.joint === 'BW' && Q.thickness >= 3 && Q.thickness < 12 ? 'pub' : 'no')}</dt><dd>${range(r.thick)}</dd></div>
+        ${r.dia ? `<div><dt>${t('Diâmetro do tubo', 'Pipe diameter')}<br>${mark('pub')}</dt><dd>${range(r.dia)}</dd></div>` : ''}</dl>${Q.joint === 'BW' && Q.thickness >= 12 ? `<p class="warn">⚠️ ${t('Não conferido (t ≥ 12 mm): fontes públicas dão ≥ 3 mm na maioria; o app mostra ≥ 5 mm. Confirme com o examinador.', 'Not verified (t ≥ 12 mm): most public sources give ≥ 3 mm; the app shows ≥ 5 mm. Confirm with the examiner.')}</p>` : ''}`;
   };
   bindNumbers(el, (name, v) => { Q[name] = v; refresh(); });
   onChips($('#q', el), (name, v) => { Q[name] = name === 'thickness' ? Number(v) : v; rerender(); });
@@ -69,6 +69,7 @@ export function preheatView(el, db, args, rerender) {
     <h2>${t('Hidrogénio do consumível', 'Consumable hydrogen')}</h2>
     ${chips('hydrogen', [[4, 'H4'], [5, 'H5'], [8, 'H8'], [10, 'H10'], [15, 'H15']], P.hydrogen)}
     ${numField('heat', t('Aporte térmico Q (kJ/mm)', 'Heat input Q (kJ/mm)'), P.heat, 'min="0.1" max="6" step="0.1"')}
+    <p class="muted">${t('Fórmula e limites do método', 'Method formula and limits')}: ${mark('pub')}</p>
     <a class="btn secondary" href="#/heat">${t('Calcular o aporte térmico', 'Work out heat input')}</a>
     <section class="card result-card" id="out" aria-live="polite"></section>
     <p class="muted">${t('Medir a temperatura a cerca de 4× a espessura da borda da junta, até 50 mm (EN ISO 13916). Abaixo de 5 °C ou com humidade, aquecer sempre a peça para secar.', 'Measure about 4× thickness from the joint edge, up to 50 mm (EN ISO 13916). Below 5 °C or when damp, always warm the part to dry it.')}</p></div>`;

@@ -14,6 +14,10 @@ export const TOPICS = [
     keys: 'checklist lista verificação epi segurança antes de soldar massa terra garrafa gás extintor fumos ventilação trabalho a quente' },
   { route: '#/quiz', title: { pt: 'Treino ISO ↔ AWS', en: 'ISO ↔ AWS training' },
     keys: 'treino quiz memorizar teste estudar curso posições' },
+  { route: '#/process', title: { pt: 'Ficha por processo (111, 135, 136, 138, 141)', en: 'Process sheet (111, 135, 136, 138, 141)' },
+    keys: 'ficha processo resumo antes de soldar 111 135 136 138 141 mig mag tig elétrodo fluxado gás polaridade' },
+  { route: '#/presets/edit/new', title: { pt: 'Anotar a minha parametrização', en: 'Save my own settings' },
+    keys: 'anotar guardar salvar parametrização parametrizações parâmetros máquina marca configuração programa preset fio arame material base adição' },
   { route: '#/about', title: { pt: 'Sobre os dados: o que foi conferido', en: 'About the data: what was checked' },
     keys: 'conferido verificado fontes aviso dados confiança' },
 ];

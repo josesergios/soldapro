@@ -1,41 +1,48 @@
 // Reference and study screens: current and oven, lens shade, symbols, conversions, checklist, training, about the data.
-import { t, esc, $, chips, onChips, colorize, caution } from '../core.js';
+import { t, esc, $, chips, onChips, colorize, caution, mark } from '../core.js';
+import { travel } from '../calc.js';
 import { parseInch, inchToMm, mmToFraction, barToPsi, psiToBar, lpmToCfh, cfhToLpm, cToF, fToC, round, quizQuestion } from '../calc.js';
 
 const src = (href, label) => `<a href="${href}" target="_blank" rel="noopener">${esc(label)} ↗</a>`;
 const table = (head, rows) => `<div class="eqwrap"><table class="eq"><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>${rows
   .map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
 
-// ---- Current, polarity and electrode oven -------------------------------------------------------------
-export function current(el) {
+// Polarity by process: [process, label, polarity, source level]
+const POLARITY = () => {
   const plus = `<b>${t('CC+', 'DC+')}</b>`;
   const minus = `<b>${t('CC−', 'DC−')}</b>`;
+  return [
+    ['111', '111 · ' + t('elétrodo básico (E7018 · E 42 4 B)', 'basic electrode (E7018 · E 42 4 B)'), `${plus} ${t('(a ESAB OK 48.00 admite CC−: ver a caixa)', '(ESAB OK 48.00 also allows DC−: see the box)')}`, 'ok'],
+    ['111', '111 · ' + t('rutílico (E6013)', 'rutile (E6013)'), t('Ver a caixa', 'See the box'), 'no'],
+    ['135', '135 · ' + t('arame maciço MIG/MAG', 'solid wire MIG/MAG'), plus, 'pub'],
+    ['136', '136 · ' + t('fluxado com gás', 'gas-shielded flux-cored'), plus, 'pub'],
+    ['114', '114 · ' + t('fluxado sem gás (E71T-11, E71T-GS)', 'self-shielded flux-cored (E71T-11, E71T-GS)'), minus, 'pub'],
+    ['138', '138 · metal cored', t('Ver a bobina', 'See the spool'), 'no'],
+    ['141', '141 · TIG ' + t('aço e inox', 'steel and stainless'), minus, 'pub'],
+    ['141', '141 · TIG ' + t('alumínio', 'aluminium'), `<b>${t('CA', 'AC')}</b>`, 'pub'],
+  ];
+};
+const E7018 = [['2,5', '70 – 110 A'], ['3,2', '90 – 140 A'], ['4,0', '120 – 190 A']];
+
+// ---- Current, polarity and electrode oven -------------------------------------------------------------
+export function current(el) {
   el.innerHTML = `
     ${caution('Dados de fabricantes e guias públicos. O rótulo do consumível e a WPS mandam.', 'From manufacturers and public guides. The consumable label and the WPS rule.')}
     <section class="card"><h2>${t('Polaridade por processo', 'Polarity by process')}</h2>
       <p class="muted">${t('CC+ = porta-elétrodo ou tocha no polo positivo (+). CC− = no negativo (−).', 'DC+ = electrode holder or torch on the positive (+). DC− = on the negative (−).')}</p>
-      ${table([t('Processo', 'Process'), t('Polaridade', 'Polarity')], [
-        ['111 · ' + t('elétrodo básico (E7018 · E 42 4 B)', 'basic electrode (E7018 · E 42 4 B)'), `${plus} ${t('(a ESAB OK 48.00 admite CC−: ver a caixa)', '(ESAB OK 48.00 also allows DC−: see the box)')}`],
-        ['111 · ' + t('rutílico (E6013)', 'rutile (E6013)'), t('Ver a caixa (não conferido)', 'See the box (not checked)')],
-        ['135 · ' + t('arame maciço MIG/MAG', 'solid wire MIG/MAG'), plus],
-        ['136 · ' + t('fluxado com gás', 'gas-shielded flux-cored'), plus],
-        ['114 · ' + t('fluxado sem gás (E71T-11, E71T-GS)', 'self-shielded flux-cored (E71T-11, E71T-GS)'), minus],
-        ['138 · metal cored', t('Ver a bobina (não conferido)', 'See the spool (not checked)')],
-        ['141 · TIG ' + t('aço e inox', 'steel and stainless'), minus],
-        ['141 · TIG ' + t('alumínio', 'aluminium'), `<b>${t('CA', 'AC')}</b>`],
-      ])}
+      ${table([t('Processo', 'Process'), t('Polaridade', 'Polarity')], POLARITY().map((r) => [r[1], `${r[2]} ${mark(r[3])}`]))}
       <p class="muted">${t('MIG, fluxado com gás e TIG alumínio: só uma fonte.', 'MIG, gas-shielded flux-cored and TIG aluminium: one source only.')} ${src('https://www.millerwelds.com/resources/article-library/flux-cored-welding-the-basics-for-mild-steel', 'Miller')} · ${src('https://materialwelding.com/types-of-polarity-in-smaw-mig-mag-fcaw-tig-and-saw/', 'MaterialWelding')} · ${src('https://roussakis.com.gr/wp-content/uploads/OK_48.00.pdf', 'ESAB OK 48.00')}</p>
     </section>
     <section class="card"><h2>${t('Corrente do elétrodo básico por diâmetro', 'Basic electrode current by diameter')}</h2>
       <p class="muted">${t('ESAB OK 48.00 (E7018 · E 42 4 B 42 H5). Na vertical e ao teto, um pouco abaixo.', 'ESAB OK 48.00 (E7018 · E 42 4 B 42 H5). Vertical and overhead a little lower.')}</p>
-      ${table(['Ø mm', t('Corrente', 'Current')], [['2,5', '70 – 110 A'], ['3,2', '90 – 140 A'], ['4,0', '120 – 190 A']])}
+      ${table(['Ø mm', t('Corrente', 'Current')], E7018.map(([d, a]) => [d, `${a} ${mark('ok')}`]))}
       <p class="muted">${t('Cada marca tem a sua faixa: use a da sua caixa.', 'Each brand has its own range: use the one on your box.')} ${src('https://roussakis.com.gr/wp-content/uploads/OK_48.00.pdf', 'ESAB OK 48.00')}</p>
     </section>
     <section class="card"><h2>${t('Estufa e ressecagem (elétrodo básico)', 'Oven and redrying (basic electrode)')}</h2>
       <p class="caution">⚠️ ${t('Não conferido: as páginas dos fabricantes não abriram. Confirme na caixa ou na ficha.', 'Not checked: the manufacturer pages would not open. Confirm on the box or data sheet.')}</p>
       <dl>
-        <div><dt>${t('Lata aberta: guardar na estufa', 'Opened can: keep in the oven')}</dt><dd>120 – 150 °C</dd></div>
-        <div><dt>${t('Ressecar (exposto menos de 1 semana, sem água)', 'Redry (exposed under 1 week, no water)')}</dt><dd>340 – 400 °C · 1 h</dd></div>
+        <div><dt>${t('Lata aberta: guardar na estufa', 'Opened can: keep in the oven')}</dt><dd>120 – 150 °C ${mark('no')}</dd></div>
+        <div><dt>${t('Ressecar (exposto menos de 1 semana, sem água)', 'Redry (exposed under 1 week, no water)')}</dt><dd>340 – 400 °C · 1 h ${mark('no')}</dd></div>
       </dl>
       <ul class="points">
         <li>${t('Não ressecar acima disso, nem muitas vezes: se o revestimento estalar ou cair, deitar fora.', 'Do not redry hotter or too often: if the coating cracks or flakes, discard it.')}</li>
@@ -61,7 +68,7 @@ export function shade(el, db, args, rerender) {
   el.innerHTML = `<div id="sh">
     ${chips('process', ['111', '135', '136', '138', '141'].map((p) => [p, p]), S.process)}
     <label class="field">${t('Corrente (A)', 'Current (A)')} <input type="number" id="amps" inputmode="decimal" min="1" max="600" value="${S.amps}"></label>
-    <section class="card result-card" aria-live="polite"><small>${t('Tonalidade mínima', 'Minimum shade')}</small><p class="big" id="out"></p>
+    <section class="card result-card" aria-live="polite"><small>${t('Tonalidade mínima', 'Minimum shade')}</small><p class="big" id="out"></p>${mark('ok')} <small>OSHA</small>
       <p>${t('Comece mais escuro e vá clareando até ver bem a poça, sem passar abaixo do mínimo.', 'Start darker and go lighter until you see the pool well, never below the minimum.')}</p></section>
     ${caution('Mínimos da OSHA (EUA). Na Europa vale a EN 169 / EN 379: siga a tabela do manual da sua máscara.', 'OSHA (US) minimums. In Europe EN 169 / EN 379 apply: follow your helmet manual table.')}
     <p class="muted">${t('Fonte', 'Source')}: ${src('https://www.osha.gov/Publications/OSHAfactsheet-eyeprotection-during-welding.pdf', 'OSHA — Eye protection during welding')}</p></div>`;
@@ -246,6 +253,11 @@ export function about(el) {
   const list = (items) => `<ul class="points">${items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
   el.innerHTML = `
     <p>${t('O app é um apoio de memória. Quem decide é a WPS, o desenho, o inspetor e a norma em vigor. As normas ISO e AWS são pagas: os resumos foram escritos sem o texto oficial.', 'The app is a memory aid. The WPS, drawing, inspector and the current standard decide. ISO and AWS standards are paid: the summaries were written without the official text.')}</p>
+    <section class="card"><h2>${t('Os selos ao lado dos números', 'The tags next to the numbers')}</h2>${list([
+      `${mark('ok')} ${t('lido no documento oficial ou do fabricante', 'read in the official or manufacturer document')}`,
+      `${mark('pub')} ${t('guia ou site público de terceiros; confirme antes de decidir', 'third-party public guide; confirm before deciding')}`,
+      `${mark('no')} ${t('sem fonte conferida: regra de oficina, anotação ou memória', 'no checked source: shop rule, note or memory')}`,
+    ])}<p class="muted">${t('Nenhum valor foi conferido no texto das normas ISO ou AWS, que são pagas.', 'No value was checked against the text of the ISO or AWS standards, which are paid.')}</p></section>
     <section class="card"><h2>✔ ${t('Conferido em fontes públicas', 'Checked against public sources')}</h2>${list([
       t('Posições ISO 6947 ↔ AWS', 'ISO 6947 ↔ AWS positions') + ' — ' + src('https://fronius.com/~/downloads/Perfect%20Welding/Posters/PW_POS_welding-positions-poster_EN.pdf', 'Fronius'),
       t('ISO 5817 (acima de 3 mm): mordedura, reforço, convexidade, poro, desalinhamento', 'ISO 5817 (above 3 mm): undercut, reinforcement, convexity, pore, misalignment') + ' — ' + src('https://spawacz.waw.pl/en/weld-defects/weld-quality-levels-iso-5817/', 'SpawBaza'),
@@ -273,4 +285,46 @@ export function about(el) {
       t('Valores de exemplo do custo; os seus presets são as suas anotações', 'Example cost values; your presets are your own notes'),
     ])}</section>
     <p class="muted">${t('Quando conferir um limite na sua edição da ISO 5817, guarde-o em Qualidade → Aceitação → “Pôr os limites da minha edição”.', 'When you check a limit in your ISO 5817 edition, save it in Quality → Acceptance → “Set limits from my edition”.')}</p>`;
+}
+
+// ---- One page per process, to read before welding ------------------------------------------------
+const SHEET = { process: '135' };
+const GAS_SHEET = {
+  '111': ['—', 'Sem gás: o revestimento protege.', 'No gas: the coating shields.'],
+  '135': ['Ar + CO₂ (M21) · 10–12 L/min', 'CO₂ puro também se usa no aço carbono.', 'Pure CO₂ is also used on carbon steel.'],
+  '136': ['Ar + CO₂ (M21) ou CO₂ · 10–12 L/min', 'Depende do arame: ver a bobina.', 'Depends on the wire: see the spool.'],
+  '138': ['Ar + CO₂ (M21) · 10–12 L/min', 'Ver a ficha do arame.', 'See the wire data sheet.'],
+  '141': ['Árgon 100% · 8 L/min', 'Alumínio: árgon ou árgon + hélio.', 'Aluminium: argon or argon + helium.'],
+};
+
+export function processSheet(el, db, [p], rerender) {
+  if (GAS_SHEET[p]) SHEET.process = p;
+  const id = SHEET.process;
+  const slag = id === '111' || id === '136';
+  const flat = travel({ process: id, position: 'PA', hand: 'R' });
+  const [gas, gasPt, gasEn] = GAS_SHEET[id];
+  const row = (label, value, level) => `<div><dt>${label}<br>${level ? mark(level) : ''}</dt><dd>${value}</dd></div>`;
+  const amps = [40, 140, 200];
+  el.innerHTML = `<div id="ps">
+    ${chips('process', Object.keys(GAS_SHEET).map((x) => [x, x]), id)}
+    <section class="card result-card"><dl>
+      ${POLARITY().filter((r) => r[0] === id).map((r) => row(`${t('Polaridade', 'Polarity')}<small>${r[1]}</small>`, r[2], r[3])).join('')}
+      ${row(t('Gás', 'Gas'), `${gas}<small>${t(gasPt, gasEn)}</small>`, id === '111' ? '' : 'no')}
+      ${row(t('Técnica (plano)', 'Technique (flat)'), slag ? t('PUXAR (há escória)', 'DRAG (slag)') : t('EMPURRAR (sem escória)', 'PUSH (no slag)'), 'pub')}
+      ${row(t('Ângulo da tocha', 'Torch angle'), flat.angle, 'no')}
+      ${row(t('Máscara (mínimo)', 'Lens (minimum)'), amps.map((a) => `${a} A → ${shadeFor(id, a)}`).join('<br>'), 'ok')}
+    </dl></section>
+    ${id === '111' ? `<section class="card"><h2>${t('Elétrodo E7018', 'E7018 electrode')}</h2>${table(['Ø mm', t('Corrente', 'Current')], E7018.map(([d, a]) => [d, `${a} ${mark('ok')}`]))}
+      <dl>${row(t('Estufa (lata aberta)', 'Oven (opened can)'), '120 – 150 °C', 'no')}${row(t('Ressecar', 'Redry'), '340 – 400 °C · 1 h', 'no')}</dl></section>` : ''}
+    <section class="card"><h2>${t('Antes e entre passes', 'Before and between passes')}</h2><ul class="points">
+      <li>${slag ? t('Picar e escovar toda a escória entre passes.', 'Chip and brush off all slag between passes.') : t('Escovar entre passes; rebarbar só se o cordão ficar convexo.', 'Brush between passes; grind only if the bead is convex.')}</li>
+      <li>${t('Junta limpa e seca; massa firme perto da junta.', 'Clean, dry joint; ground clamp tight near the joint.')}</li>
+      <li>${t('Teste num retalho antes da peça. Se houver WPS, ela manda.', 'Test on scrap first. A WPS always overrides.')}</li></ul></section>
+    <a class="btn secondary" href="#/presets">${t('Os meus presets', 'My presets')}</a>
+    <a class="btn secondary" href="#/checklist">${t('Checklist antes de soldar', 'Pre-weld checklist')}</a></div>`;
+  onChips($('#ps', el), (name, v) => {
+    SHEET.process = v;
+    if (location.hash === '#/process') rerender();
+    else location.hash = '#/process';
+  });
 }

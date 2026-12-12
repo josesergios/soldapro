@@ -11,14 +11,14 @@ export const GROUPS = () => ({
 /** [href, icon, title, subtitle, group] */
 export const modules = () => [
   ['#/calc', 'calc', t('Calcular', 'Calculate'), t('Material, espessura e processo', 'Material, thickness, process'), 'work'],
-  ['#/presets', 'presets', t('Presets de Oficina', 'Shop Presets'), t('Os seus ajustes de bancada', 'Your bench settings'), 'work'],
+  ['#/presets', 'presets', t('Presets de Oficina', 'Shop Presets'), t('Anotar e guardar parâmetros', 'Save your settings'), 'work'],
   ['#/positions', 'positions', t('Posições e Sentido', 'Positions & Travel'), 'ISO 6947 ↔ AWS', 'work'],
+  ['#/process', 'sheet', t('Ficha por Processo', 'Process Sheet'), t('Ler antes de soldar', 'Read before welding'), 'work'],
   ['#/checklist', 'safety', t('Segurança', 'Safety'), t('Checklist e máscara', 'Checklist and lens shade'), 'work'],
-  ['#/criteria', 'criteria', t('Qualidade', 'Quality'), t('Aceitação, defeitos, rebarbar', 'Acceptance, defects, grinding'), 'ref'],
+  ['#/criteria', 'criteria', t('Qualidade', 'Quality'), t('Aceitação, defeitos, rebarbar, prova', 'Acceptance, defects, grinding, test'), 'ref'],
   ['#/decoder', 'labels', t('Consumíveis', 'Consumables'), t('Rótulos, corrente, estufa', 'Labels, current, oven'), 'ref'],
   ['#/symbols', 'symbols', t('Símbolos', 'Symbols'), 'AWS A2.4 · ISO 2553', 'ref'],
   ['#/norms', 'standards', t('Normas', 'Standards'), 'ISO · EN · AWS · ASME', 'ref'],
-  ['#/qual', 'qual', t('Prova de Soldador', 'Welder Test'), 'ISO 9606-1', 'ref'],
   ['#/glossary', 'glossary', t('Glossário', 'Glossary'), 'PT · EN', 'ref'],
   ['#/preheat', 'heat', t('Cálculos', 'Calculations'), t('Pré-aquecimento, aporte, conversões', 'Preheat, heat input, conversions'), 'tools'],
   ['#/quiz', 'quiz', t('Treino ISO ↔ AWS', 'ISO ↔ AWS training'), t('Memorizar as posições', 'Learn the positions'), 'tools'],
@@ -31,7 +31,7 @@ export const modules = () => [
 export const FAMILIES = () => [
   [['positions', t('Posições', 'Positions')], ['equiv', t('Equivalências', 'Equivalences')]],
   [['checklist', t('Checklist', 'Checklist')], ['shade', t('Máscara', 'Lens shade')]],
-  [['criteria', t('Aceitação', 'Acceptance')], ['defects', t('Defeitos', 'Defects')], ['grind', t('Rebarbar?', 'Grind?')]],
+  [['criteria', t('Aceitação', 'Acceptance')], ['defects', t('Defeitos', 'Defects')], ['grind', t('Rebarbar?', 'Grind?')], ['qual', t('Prova', 'Test')]],
   [['decoder', t('Rótulos', 'Labels')], ['current', t('Corrente e estufa', 'Current and oven')]],
   [['preheat', t('Pré-aquecimento', 'Preheat')], ['heat', t('Aporte', 'Heat input')], ['convert', t('Conversões', 'Conversions')]],
 ];

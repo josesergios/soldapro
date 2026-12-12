@@ -1,5 +1,5 @@
 // Acceptance criteria and defect guide.
-import { t, esc, $, chips, onChips, caution } from '../core.js';
+import { t, esc, $, chips, onChips, caution, mark } from '../core.js';
 import * as store from '../store.js';
 import { norm } from '../search.js';
 import { isoLimit, throat } from '../calc.js';
@@ -9,6 +9,9 @@ const state = { joint: 'BW', thickness: 10, width: 12, root: 3, throat: 5 };
 
 const field = (id, label) =>
   `<label class="field">${label} <input type="number" data-f="${id}" inputmode="decimal" min="0.5" max="200" step="0.5" value="${state[id]}"></label>`;
+
+/** Public sources cover t > 3 mm only; 504 B/C disagree and 402 C was not found. */
+const isoMark = (code, level, t3) => (t3 <= 3 || (code === '504' && level !== 'D') || (code === '402' && level === 'C') ? 'no' : 'pub');
 
 function table(db) {
   const { joint, thickness: th, width, root } = state;
@@ -36,12 +39,12 @@ function table(db) {
           .map(([lv, r]) => {
             const app = !r.permitted ? t('Não permitido', 'Not permitted') : `≤ ${r.value} mm`;
             const mine = own?.[lv];
-            return `<div><small>ISO ${lv}${mine ? ` · ${t('minha', 'mine')}` : ''}</small><b>${esc(mine || app)}</b>${mine ? `<small>${t('app (2014)', 'app (2014)')}: ${app}</small>` : r.short ? `<small>${t('só defeitos curtos', 'short only')}</small>` : ''}</div>`;
+            return `<div><small>ISO ${lv}${mine ? ` · ${t('minha', 'mine')}` : ''}</small><b>${esc(mine || app)}</b>${mine ? '' : mark(isoMark(c.code, lv, th))}${mine ? `<small>${t('app (2014)', 'app (2014)')}: ${app}</small>` : r.short ? `<small>${t('só defeitos curtos', 'short only')}</small>` : ''}</div>`;
           })
           .join('')}</div>
         ${c.verify && !(own?.B && own?.C) ? `<p class="warn">⚠️ ${t(c.verify)}</p>` : ''}
         ${c.isoNote ? `<p class="muted">${t(c.isoNote)}</p>` : ''}
-        <p><b>AWS D1.1:</b> ${own?.aws ? `${esc(own.aws)} <span class="badge ok">${t('MINHA', 'MINE')}</span>` : t(c.aws)}</p>
+        <p><b>AWS D1.1:</b> ${own?.aws ? `${esc(own.aws)} <span class="badge ok">${t('MINHA', 'MINE')}</span>` : `${t(c.aws)} ${mark('no')}`}</p>
         ${own ? `<p class="muted">${own.edition ? `${t('Edição', 'Edition')}: ${esc(own.edition)} · ` : ''}${own.checked ? `${t('verificado em', 'checked on')} ${esc(own.checked)}` : t('sem data de verificação', 'no check date')}</p>` : ''}
         <a class="btn secondary" href="#/criteria/edit/${esc(c.code)}">${own ? t('Editar os meus limites', 'Edit my limits') : t('Pôr os limites da minha edição', 'Set limits from my edition')}</a>
       </section>`;

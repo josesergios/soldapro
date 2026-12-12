@@ -34,7 +34,7 @@ export function isoLimit(rules, t, b) {
 
 /** Typical covered-electrode current windows (A) by diameter — guide only. */
 export const ELECTRODE_RANGE = {
-  '2.0': [40, 70], '2.5': [60, 110], '3.0': [80, 130], '3.2': [90, 140], '3.5': [100, 160], '4.0': [130, 190],
+  '2.0': [40, 70], '2.5': [70, 110], '3.0': [80, 130], '3.2': [90, 140], '3.5': [100, 160], '4.0': [120, 190],
 };
 
 export const WIRE_DIAMETERS = {

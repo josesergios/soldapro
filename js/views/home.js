@@ -1,5 +1,5 @@
 import { t, esc, $, prefs, setPref, applyTheme, chips, onChips, colorize } from '../core.js';
-import { buildIndex, search } from '../search.js';
+import { buildIndex, search, suggest } from '../search.js';
 import { posLabel } from '../calc.js';
 import { jointSvg } from '../svg.js';
 import { icon } from '../icons.js';
@@ -24,7 +24,11 @@ function shortcuts() {
     ${recent.length ? `<h2 class="group">${t('Consultados por último', 'Recently opened')}</h2><div class="chips recent">${recent.map(([href, name, title]) => `<a class="chip" href="${href}">${icon(name)} ${title}</a>`).join('')}</div>` : ''}`;
 }
 
-const card = (r) => `<a class="result${r.art ? ' pic' : ''}" href="${r.route}">${r.art ? jointSvg(r.art, esc(t(r.title))) : ''}<span>${r.type ? `<span class="tag">${t(TYPE[r.type])}</span>` : ''}<strong>${colorize(esc(t(r.title)))}</strong>${r.sub ? `<small>${colorize(esc(t(r.sub)))}</small>` : ''}</span></a>`;
+/** A symptom shows cause and fix right in the results. */
+const defectCard = (r) => `<a class="result" href="#/defects"><span class="tag">${t(TYPE.defect)}</span><strong>${esc(t(r.title))}</strong>
+  <small><b>${t('Causa', 'Cause')}:</b> ${esc(t(r.defect.cause))}</small><small class="fix"><b>${t('Solução', 'Fix')}:</b> ${esc(t(r.defect.fix))}</small></a>`;
+
+const card = (r) => r.defect ? defectCard(r) : `<a class="result${r.art ? ' pic' : ''}" href="${r.route}">${r.art ? jointSvg(r.art, esc(t(r.title))) : ''}<span>${r.type ? `<span class="tag">${t(TYPE[r.type])}</span>` : ''}<strong>${colorize(esc(t(r.title)))}</strong>${r.sub ? `<small>${colorize(esc(t(r.sub)))}</small>` : ''}</span></a>`;
 
 function favourites(db) {
   const favs = db.allPresets.filter((p) => (prefs.favs || []).includes(p.id));
@@ -48,13 +52,21 @@ export function home(el, db) {
       <p class="rule"><strong>${t('Regra de ouro', 'Golden rule')}:</strong> ${t('Tem escória (111, 136)? PUXA. Não tem (135, 138, 141)? EMPURRA — salvo se a WPS mandar.', 'Slag (111, 136)? DRAG. No slag (135, 138, 141)? PUSH — unless the WPS says otherwise.')}</p>
     </div>`;
   const input = $('#q', el);
+  const nothing = (q) => {
+    const close = suggest(index, q);
+    return `<p class="muted">${t('Nada encontrado.', 'Nothing found.')}</p>${close.length ? `<p>${t('Quis dizer:', 'Did you mean:')}</p><div class="chips">${close.map((w) => `<button type="button" class="chip" data-try="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : ''}`;
+  };
   const run = () => {
     query = input.value;
     const found = search(index, query);
     $('#menu', el).hidden = !!query.trim();
-    $('#results', el).innerHTML = !query.trim() ? '' : found.length ? found.map(card).join('') : `<p class="muted">${t('Nada encontrado.', 'Nothing found.')}</p>`;
+    $('#results', el).innerHTML = !query.trim() ? '' : found.length ? found.map(card).join('') : nothing(query);
   };
   input.addEventListener('input', run);
+  $('#results', el).addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-try]');
+    if (b) { input.value = b.dataset.try; run(); }
+  });
   run();
 }
 

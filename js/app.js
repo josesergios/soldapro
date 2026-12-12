@@ -1,7 +1,7 @@
 import { t, prefs, setPref, applyTheme, $ } from './core.js';
 import { icon } from './icons.js';
 import { modules, GROUPS, tabsFor, tileOf } from './modules.js';
-import { current, shade, symbols, convert, checklist, quiz, about } from './views/learn.js';
+import { processSheet, current, shade, symbols, convert, checklist, quiz, about } from './views/learn.js';
 import * as store from './store.js';
 import { home, more } from './views/home.js';
 import { calcView } from './views/calc.js';
@@ -64,6 +64,7 @@ const ROUTES = {
   checklist: [checklist, ['Antes de Soldar', 'Before Welding']],
   quiz: [quiz, ['Treino ISO ↔ AWS', 'ISO ↔ AWS Training']],
   about: [about, ['Sobre os Dados', 'About the Data']],
+  process: [processSheet, ['Ficha por Processo', 'Process Sheet']],
 };
 
 // Standards that each screen relies on, shown at the bottom so a PDF can be attached to each one.

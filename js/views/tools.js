@@ -1,5 +1,5 @@
 // Heat input, glossary, notes.
-import { t, esc, $, chips, onChips, colorize } from '../core.js';
+import { t, esc, $, chips, onChips, colorize, mark } from '../core.js';
 import { heatInput, travelSpeed, HEAT_K, round } from '../calc.js';
 import { norm } from '../search.js';
 import * as store from '../store.js';
@@ -24,7 +24,7 @@ export function heat(el, db, args, rerender) {
     ${num('seconds', t('Tempo (s)', 'Time (s)'))}
     <button type="button" class="btn" id="timer"></button>
     <section class="card result-card" aria-live="polite"><p class="big" id="hi"></p><p id="speed"></p></section>
-    <p class="muted">HI = (V × I × 60 × k) / (1000 × v) · k = ${HEAT_K[hi.process]} (EN 1011-1) · v mm/min</p></div>`;
+    <p class="muted">HI = (V × I × 60 × k) / (1000 × v) · k = ${HEAT_K[hi.process]} (EN 1011-1) ${mark(['111', '135'].includes(hi.process) ? 'pub' : 'no')} · v mm/min</p></div>`;
 
   const timer = $('#timer', el);
   const seconds = $('[data-f="seconds"]', el);

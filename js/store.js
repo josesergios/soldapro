@@ -52,6 +52,9 @@ export function cleanPreset(p) {
     title: bilingual(p.title, 200) || { pt: 'Preset', en: 'Preset' },
     technique: bilingual(p.technique, 2000),
     gasFlow: str(p.gasFlow, 20),
+    // Free text the welder writes down about their own set-up.
+    machine: str(p.machine, 120), setup: str(p.setup, 500), baseMaterial: str(p.baseMaterial, 120), filler: str(p.filler, 120),
+    gasType: str(p.gasType, 60), thickness: str(p.thickness, 30),
     passes: (Array.isArray(p.passes) ? p.passes : []).slice(0, 20).map((s) => ({
       name: bilingual(s?.name, 100) || { pt: '', en: '' },
       wfs: str(s?.wfs, 20), volts: str(s?.volts, 20), amps: str(s?.amps, 20), diameter: str(s?.diameter, 20),

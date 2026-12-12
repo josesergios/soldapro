@@ -21,6 +21,7 @@ const I = {
   equiv: '<path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/>',
   cost: '<circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M9 10h4.5a1.6 1.6 0 0 1 0 3.2H9.6a1.6 1.6 0 0 0 0 3.2H15"/>',
   jobs: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12h7M8.5 16h5"/>',
+  sheet: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M13 7l-3 5h4l-3 5"/>',
   safety: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
   symbols: '<path d="M3 19l6-8h12"/><path d="M13 11V6l5 5"/><circle cx="9" cy="11" r="1.6"/>',
   quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01" stroke-width="2"/>',

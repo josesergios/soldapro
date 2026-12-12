@@ -40,6 +40,9 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 
+/** Where a number comes from: 'ok' = read in the official or manufacturer document, 'pub' = third-party public guide, 'no' = not checked. */
+export const mark = (level) => `<a class="src src-${level}" href="#/about">${{ ok: t('conferido', 'checked'), pub: t('fonte pública', 'public source'), no: t('não conferido', 'not checked') }[level]}</a>`;
+
 /** One short line instead of a long disclaimer, with a link to what was and was not checked. */
 export const caution = (pt, en) => `<p class="caution">⚠️ ${t(pt, en)} <a href="#/about">${t('Porquê?', 'Why?')}</a></p>`;
 

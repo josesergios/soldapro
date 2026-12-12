@@ -19,6 +19,15 @@ const grindTip = (p) =>
       ? t('Entre passes: escova de inox; rebarbar só defeitos.', 'Between passes: stainless brush; grind defects only.')
       : t('Entre passes: escovar os silicatos; rebarbar só se o cordão ficar convexo.', 'Between passes: brush silicates; grind only if the bead is convex.');
 
+const DETAILS = () => [
+  ['machine', t('Máquina', 'Machine')], ['setup', t('Programa / ajustes', 'Programme / settings')], ['baseMaterial', t('Material de base', 'Base material')],
+  ['filler', t('Fio / elétrodo (adição)', 'Filler wire / electrode')], ['gasType', t('Gás', 'Gas')], ['thickness', t('Espessura', 'Thickness')],
+];
+const details = (p) => {
+  const rows = DETAILS().filter(([k]) => p[k]);
+  return rows.length ? `<dl>${rows.map(([k, label]) => `<div><dt>${label}</dt><dd>${esc(p[k])}</dd></div>`).join('')}</dl>` : '';
+};
+
 export function presetCard(p, open) {
   const pos = p.position;
   const dir = mirror(p.direction, prefs.hand);
@@ -36,6 +45,7 @@ export function presetCard(p, open) {
   return `
     <details class="card preset" ${open ? 'open' : ''}>
       <summary>${fav ? '<span class="star">★</span>' : ''}<span class="badge">${esc(p.process.join('+'))}</span>${pos ? posBadges(pos, p.joint) : `<span class="badge ghost">${t('Geral', 'General')}</span>`}${p.joint ? `<span class="badge ghost">${p.joint}</span>` : ''}${p.custom ? `<span class="badge ok">${t('Meu', 'Mine')}</span>` : ''}<strong>${esc(t(p.title))}</strong></summary>
+      ${details(p)}
       ${pictures}
       ${passes ? `<table>${passes}</table>` : ''}
       ${p.gasFlow ? `<p>${t('Gás', 'Gas')}: <b>${esc(p.gasFlow)} L/min</b></p>` : ''}
@@ -84,7 +94,7 @@ function list(el, db, rerender) {
   const label = [filter.process === 'all' ? t('todos os processos', 'all processes') : filter.process, filter.position === 'all' ? t('todas as posições', 'all positions') : posLabel(filter.position)].join(' · ');
   el.innerHTML = `<div id="p">
     ${posKey()}
-    <a class="btn" href="#/presets/edit/new">+ ${t('Novo preset', 'New preset')}</a>
+    <a class="btn" href="#/presets/edit/new">+ ${t('Anotar a minha parametrização', 'Save my own settings')}</a>
     <details class="card filters"><summary>${t('Filtro', 'Filter')}: ${colorize(esc(label))}</summary>
       ${chips('process', [['all', t('Todos', 'All')], ...PROCESSES.map((p) => [p, p])], filter.process)}
       ${chips('position', [['all', t('Todas', 'All')], ...POSITIONS.map((p) => [p, `${p}<small class="aws">${aws(p)}</small>`])], filter.position)}
@@ -114,11 +124,18 @@ async function form(el, db, id) {
   const src = editing || seed;
   const draft = { process: src?.process[0] || '135', joint: src?.joint || '', position: src?.position || '' };
   el.innerHTML = `<form class="card" id="pf">
-    <h2>${editing ? t('Editar preset', 'Edit preset') : seed ? t('A minha versão do preset', 'My version of the preset') : t('Novo preset', 'New preset')}</h2>${seed ? `<p class="muted">${t('Cópia editável; o original fica como está e pode ser escondido depois. Só o primeiro processo é copiado.', 'Editable copy; the original stays as it is and can be hidden afterwards. Only the first process is copied.')}</p>` : ''}
+    <h2>${editing ? t('Editar preset', 'Edit preset') : seed ? t('A minha versão do preset', 'My version of the preset') : t('Anotar parametrização', 'Save settings')}</h2>${seed ? `<p class="muted">${t('Cópia editável; o original fica como está e pode ser escondido depois. Só o primeiro processo é copiado.', 'Editable copy; the original stays as it is and can be hidden afterwards. Only the first process is copied.')}</p>` : ''}
     <h3>${t('Processo', 'Process')}</h3>${chips('process', [...PROCESSES, '131'].map((p) => [p, p]), draft.process)}
     <h3>${t('Junta', 'Joint')}</h3>${chips('joint', [['', t('Nenhuma', 'None')], ['BW', 'BW'], ['FW', 'FW']], draft.joint)}
     <h3>${t('Posição', 'Position')}</h3>${chips('position', [['', t('Geral', 'General')], ...POSITIONS.map((p) => [p, `${p}<small class="aws">${aws(p)}</small>`])], draft.position)}
     <label class="field">${t('Título', 'Title')} <input type="text" name="title" required maxlength="200" value="${esc(src ? t(src.title) : '')}" placeholder="${t('Ex.: Estrutura 8 mm obra X', 'E.g. 8 mm frame job X')}"></label>
+    ${[['machine', t('Máquina (marca e modelo)', 'Machine (brand and model)'), t('Ex.: ESAB Aristo 500', 'E.g. ESAB Aristo 500'), 120],
+      ['baseMaterial', t('Material de base', 'Base material'), 'S355 · 304L · 5083', 120],
+      ['thickness', t('Espessura (mm)', 'Thickness (mm)'), '10', 30],
+      ['filler', t('Fio ou elétrodo (marca / classificação)', 'Filler wire or electrode'), 'G4Si1 · E 42 4 B 42 H5', 120],
+      ['gasType', t('Gás', 'Gas'), 'Ar + CO₂ (M21)', 60]]
+      .map(([k, label, hint, max]) => `<label class="field">${label} <input type="text" name="${k}" maxlength="${max}" placeholder="${esc(hint)}" value="${esc(src?.[k])}"></label>`).join('')}
+    <label class="field">${t('Programa e ajustes da máquina', 'Machine programme and settings')} <textarea name="setup" rows="2" maxlength="500" placeholder="${t('Ex.: sinérgico 3, indutância +2, pulsado', 'E.g. synergic 3, inductance +2, pulse')}">${esc(src?.setup)}</textarea></label>
     <label class="field">${t('Gás (L/min)', 'Gas (L/min)')} <input type="text" name="gas" maxlength="20" inputmode="decimal" value="${esc(src?.gasFlow)}"></label>
     <h3>${t('Passes', 'Passes')}</h3>
     <div id="passes">${(src?.passes?.length ? src.passes : [{}]).map(passRow).join('')}</div>
@@ -152,6 +169,7 @@ async function form(el, db, id) {
       const preset = store.cleanPreset({
         id: editing?.id || store.newId(), process: [draft.process], joint: draft.joint, position: draft.position,
         title: both(f.elements.title.value), technique: both(f.elements.tech.value), gasFlow: f.elements.gas.value.trim(), passes, photo,
+        ...Object.fromEntries(['machine', 'setup', 'baseMaterial', 'filler', 'gasType', 'thickness'].map((k) => [k, f.elements.namedItem(k).value.trim()])),
       });
       await store.put('presets', preset);
       location.hash = `#/presets/${preset.id}`;

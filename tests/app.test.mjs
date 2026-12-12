@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { parseInch, inchToMm, mmToFraction, barToPsi, psiToBar, lpmToCfh, cfhToLpm, cToF, fToC, POSITION_PAIRS, quizQuestion, aws, ampsRule, throat, heatInput, travelSpeed, isoLimit, travel, mirror, costModel, cet, preheat, weldArea, consumption, qualRange } from '../js/calc.js';
 import { decode, LEGENDS } from '../js/decoder.js';
-import { buildIndex, search } from '../js/search.js';
+import { buildIndex, search, suggest } from '../js/search.js';
 import { reflow, contents } from '../js/reflow.js';
 import { figureFor } from '../js/views/equiv.js';
 import { colorize } from '../js/core.js';
-import { cleanNorm, cleanJob, cleanLog } from '../js/store.js';
+import { cleanPreset, cleanNorm, cleanJob, cleanLog } from '../js/store.js';
 import { toCsv } from '../js/views/jobs.js';
 import { modules, FAMILIES, tileOf } from '../js/modules.js';
 import { TOPICS } from '../js/topics.js';
@@ -248,10 +248,26 @@ test('home tiles, tab families and topics point at real screens', () => {
   const routes = new Set([...app.matchAll(/^\s{2}(\w+): \[/gm)].map((m) => m[1]));
   const hrefs = modules().map((m) => m[0]);
   assert.equal(new Set(hrefs).size, hrefs.length, 'no duplicate tiles');
-  for (const href of [...hrefs, ...TOPICS.map((x) => x.route)]) assert.ok(routes.has(href.slice(2)), href);
+  for (const href of [...hrefs, ...TOPICS.map((x) => x.route)]) assert.ok(routes.has(href.split('/')[1]), href);
   for (const family of FAMILIES()) {
     for (const [r] of family) assert.ok(routes.has(r), r);
     assert.ok(hrefs.includes(`#/${family[0][0]}`), `tile for ${family[0][0]}`);
     for (const [r] of family) assert.equal(tileOf(r), `#/${family[0][0]}`);
   }
+});
+
+test('a symptom brings the defect with cause and fix first; typos get suggestions', () => {
+  const index = buildIndex(db);
+  for (const q of ['poros', 'respingo', 'mordedura']) assert.ok(search(index, q)[0].defect?.fix, q);
+  for (const q of ['porozidade', 'mordedira', 'polaridde']) {
+    assert.equal(search(index, q).length, 0, q);
+    assert.ok(suggest(index, q).length > 0, q);
+  }
+  assert.deepEqual(suggest(index, 'xq'), []);
+});
+
+test('own parameter notes keep machine and materials, and are searchable', () => {
+  const p = cleanPreset({ id: 'a', process: ['135'], title: 'Obra', machine: 'Fronius TPS', filler: 'G4Si1', baseMaterial: 'S355', setup: 'pulsado', gasType: 'M21', thickness: '10' });
+  for (const [k, v] of Object.entries({ machine: 'Fronius TPS', filler: 'G4Si1', baseMaterial: 'S355', setup: 'pulsado', gasType: 'M21', thickness: '10' })) assert.equal(p[k], v, k);
+  assert.ok(search(buildIndex({ ...db, allPresets: [p] }), 'fronius').length > 0);
 });

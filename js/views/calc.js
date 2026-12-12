@@ -1,5 +1,5 @@
 // "Calcular": material → thickness → process gives the answer at once; joint, position and machine details refine it.
-import { t, esc, $, chips, onChips, bindNumbers, thicknessInput, prefs, setPref, handToggle, dirLabel, jointFigure, colorize } from '../core.js';
+import { t, esc, $, chips, onChips, bindNumbers, thicknessInput, prefs, setPref, handToggle, dirLabel, jointFigure, colorize, mark } from '../core.js';
 import { ampsRule, throat, travel, aws, posLabel, ELECTRODE_RANGE, WIRE_DIAMETERS } from '../calc.js';
 import { materialLabel, MATERIAL_KEYS } from '../icons.js';
 
@@ -46,36 +46,36 @@ function result(db) {
 
   if (process === '111' || process === '141') {
     const amps = ampsRule(th);
-    rows.push([t('Corrente (regra 20 A/mm)', 'Current (20 A/mm rule)'), `≈ ${amps} A`]);
+    rows.push([t('Corrente (regra 20 A/mm)', 'Current (20 A/mm rule)'), `≈ ${amps} A`, 'no']);
     if (th > 6) warns.push(t('Acima de ~6 mm a regra dos 20 A/mm deixa de servir: vários passes, corrente pelo diâmetro.', 'Above ~6 mm the 20 A/mm rule stops working: several passes, current by diameter.'));
     const range = process === '111' ? ELECTRODE_RANGE[diameter] : null;
     if (range) {
-      rows.push([t(`Faixa típica Ø ${diameter}`, `Typical range Ø ${diameter}`), `${range[0]} – ${range[1]} A`]);
+      rows.push([t(`Faixa Ø ${diameter}`, `Range Ø ${diameter}`), `${range[0]} – ${range[1]} A`, ['2.5', '3.2', '4.0'].includes(String(diameter)) ? 'ok' : 'no']);
       if (th <= 6 && (amps < range[0] || amps > range[1])) warns.push(t('A regra fica fora da faixa deste diâmetro: mude o diâmetro (Ajuste fino) e siga a caixa do elétrodo.', 'The rule is outside this diameter range: change diameter (Fine tuning) and follow the box.'));
     }
   }
-  if (process === '111') rows.push([t('Polaridade', 'Polarity'), t('CC+ (massa −, porta-elétrodo +)', 'DC+ (ground −, holder +)')]);
-  if (process === '141') rows.push([t('Polaridade', 'Polarity'), material === 'alu' ? t('CA (corrente alternada)', 'AC') : 'CC− / DCEN']);
-  if (process === '135') rows.push([t('Arame / tensão', 'Wire / voltage'), th <= 4 ? '4.0 m/min · 19.0 V' : '6.0 m/min · 20.0 V']);
+  if (process === '111') rows.push([t('Polaridade', 'Polarity'), t('CC+ (massa −, porta-elétrodo +)', 'DC+ (ground −, holder +)'), 'ok']);
+  if (process === '141') rows.push([t('Polaridade', 'Polarity'), material === 'alu' ? t('CA (corrente alternada)', 'AC') : 'CC− / DCEN', 'pub']);
+  if (process === '135') rows.push([t('Arame / tensão', 'Wire / voltage'), th <= 4 ? '4.0 m/min · 19.0 V' : '6.0 m/min · 20.0 V', 'no']);
   if (process === '136') {
-    rows.push([t('Arame / tensão', 'Wire / voltage'), '8.0 m/min · 25~26 V']);
+    rows.push([t('Arame / tensão', 'Wire / voltage'), '8.0 m/min · 25~26 V', 'no']);
     if (th <= 3) warns.push(t('Chapa fina: o tubular pode furar. Considere 135.', 'Thin sheet: flux cored may burn through. Consider 135.'));
   }
-  if (process === '138') rows.push([t('Arame / tensão', 'Wire / voltage'), t('Raiz 7 m/min · 23~24 V · vista 6 m/min · 22~22.5 V', 'Root 7 m/min · 23~24 V · face 6 m/min · 22~22.5 V')]);
+  if (process === '138') rows.push([t('Arame / tensão', 'Wire / voltage'), t('Raiz 7 m/min · 23~24 V · vista 6 m/min · 22~22.5 V', 'Root 7 m/min · 23~24 V · face 6 m/min · 22~22.5 V'), 'no']);
   if (process === '131') warns.push(t('Sem preset de oficina para MIG alumínio: siga a ficha do arame ou o modo sinérgico.', 'No shop preset for MIG aluminium: follow the wire datasheet or synergic mode.'));
-  if (process !== '111') rows.push([t('Gás', 'Gas'), `${GASES()[S.gas]}${process === '141' ? ' · 8 L/min' : ' · 10–12 L/min'}`]);
+  if (process !== '111') rows.push([t('Gás', 'Gas'), `${GASES()[S.gas]}${process === '141' ? ' · 8 L/min' : ' · 10–12 L/min'}`, 'no']);
   if (!steelRules) warns.push(t('Regras e presets de oficina são de aço carbono: neste material use só como ponto de partida.', 'Shop rules and presets are for carbon steel: here use them only as a starting point.'));
 
   if (joint === 'FW') {
     const a = throat(th);
-    rows.push([t('Garganta a (mín – máx)', 'Throat a (min – max)'), `${a.min} – ${a.max} mm`]);
+    rows.push([t('Garganta a (mín – máx)', 'Throat a (min – max)'), `${a.min} – ${a.max} mm`, 'no']);
   } else {
-    rows.push([t('Preparação', 'Preparation'), th <= 3 ? t('Topo reto, folga pequena', 'Square edge, small gap') : t('Chanfro e folga conforme WPS', 'Bevel and gap per WPS')]);
+    rows.push([t('Preparação', 'Preparation'), th <= 3 ? t('Topo reto, folga pequena', 'Square edge, small gap') : t('Chanfro e folga conforme WPS', 'Bevel and gap per WPS'), 'no']);
   }
 
   const tv = travel({ process: process === '131' ? '135' : process, position: position || 'PA', hand: prefs.hand });
   const technique = tv.vertical ? t('A SUBIR', 'UPHILL') : tv.slag ? t('PUXAR', 'DRAG') : t('EMPURRAR', 'PUSH');
-  rows.push([`${t('Tocha', 'Torch')} (${posLabel(position || 'PA', joint)})`, `${technique} · ${dirLabel(tv.direction)} · ${tv.angle}`]);
+  rows.push([`${t('Tocha', 'Torch')} (${posLabel(position || 'PA', joint)})`, `${technique} · ${dirLabel(tv.direction)} · ${tv.angle}`, 'pub']);
 
   const slag = process === '111' || process === '136';
   const grind = slag
@@ -85,16 +85,27 @@ function result(db) {
   const found = (db.allPresets || db.presets).filter((p) =>
     (p.custom || material === 'steel') && p.process.includes(process) && (!p.joint || p.joint === joint) && (!position || !p.position || p.position === position));
 
+  const values = (p) => p.passes.map((x) => {
+    const v = [x.wfs && `<b>${esc(x.wfs)}</b> m/min`, x.volts && `<b>${esc(x.volts)}</b> V`, x.amps && `<b>${esc(x.amps)}</b> A`, x.diameter && `Ø ${esc(x.diameter)}`].filter(Boolean).join(' · ');
+    return v ? `<tr><td>${esc(t(x.name))}</td><td class="num">${v}</td></tr>` : '';
+  }).join('');
+  const presetCards = found.slice(0, 6).map((p) => `<a class="result" href="#/presets/${esc(p.id)}">
+      <span class="tag">${p.custom ? t('A SUA ANOTAÇÃO', 'YOUR NOTE') : t('PRESET DE BANCADA', 'BENCH PRESET')}</span>
+      <strong>${colorize(esc([p.process.join('+'), p.position && posLabel(p.position, p.joint), p.joint].filter(Boolean).join(' · ')))} — ${esc(t(p.title))}</strong>
+      ${p.machine ? `<small>${esc(p.machine)}</small>` : ''}<table>${values(p)}</table></a>`).join('');
+
   return `
+    <h2>${t('1. Os seus presets', '1. Your presets')}</h2>
+    ${presetCards || `<p class="muted">${t('Sem preset para esta combinação.', 'No preset for this combination.')}</p>`}
+    <a class="btn secondary" href="#/presets/edit/new">+ ${t('Anotar a minha parametrização', 'Save my own settings')}</a>
+    <h2>${t('2. Regras gerais do app', '2. App general rules')}</h2>
     <section class="card result-card">
-      <dl>${rows.map(([k, v]) => `<div><dt>${colorize(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      <dl>${rows.map(([k, v, level]) => `<div><dt>${colorize(k)}<br>${level ? mark(level) : ''}</dt><dd>${v}</dd></div>`).join('')}</dl>
       ${warns.map((w) => `<p class="warn">⚠️ ${w}</p>`).join('')}
       ${position ? jointFigure({ position, joint, direction: tv.direction, technique: tv.technique }) : ''}
       <p class="rule">${grind} <a href="#/grind">${t('Rebarbar? Ver guia', 'Grind? See guide')}</a></p>
       <p class="muted">${t('Se houver WPS, ela manda. Ajuste num retalho primeiro.', 'A WPS always overrides. Set up on scrap first.')}</p>
-    </section>
-    ${found.length ? `<h2>${t('Presets de bancada compatíveis', 'Matching bench presets')}</h2>${found.slice(0, 8)
-      .map((p) => `<a class="result" href="#/presets/${esc(p.id)}"><strong>${colorize(esc([p.process.join('+'), p.position && posLabel(p.position, p.joint), p.joint].filter(Boolean).join(' · ')))}</strong><small>${esc(t(p.title))}</small></a>`).join('')}` : ''}`;
+    </section>`;
 }
 
 export function calcView(el, db, args, rerender) {
