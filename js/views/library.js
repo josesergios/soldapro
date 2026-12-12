@@ -42,7 +42,7 @@ function listView(el, db, rerender) {
       ${chips('cat', [['all', t('Todos', 'All')], ...Object.entries(CATS).map(([k, v]) => [k, t(v)])], L.cat)}</details>
     ${chips('free', [['all', t('Todas', 'All')], ['mine', t('Só as minhas', 'Mine only')], ['yes', t('Com texto grátis', 'Free full text')]], L.free)}
     <div id="list"></div>
-    <a class="btn secondary" href="#/norms/hidden">${t('Escolher as normas a mostrar', 'Choose standards to show')}${hidden ? ` (${hidden} ${t('escondidas', 'hidden')})` : ''}</a>
+    <a class="btn secondary" href="#/norms/hidden">${t('Escolher as normas a mostrar', 'Choose standards to show')}${hidden ? ` (${hidden} ${hidden === 1 ? t('escondida', 'hidden') : t('escondidas', 'hidden')})` : ''}</a>
     <a class="btn secondary" href="https://www.svets.se/kunskap-tjanster/standards-overview/" target="_blank" rel="noopener">${t('Quadro geral das normas de soldadura (SVETS) ↗', 'Overview chart of welding standards (SVETS) ↗')}</a>
     <p class="muted">${t(db.standardsNote)}</p></div>`;
   const show = () => {

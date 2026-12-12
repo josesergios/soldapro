@@ -15,27 +15,24 @@ export function current(el) {
     <section class="card"><h2>${t('Polaridade por processo', 'Polarity by process')}</h2>
       <p class="muted">${t('CC+ = porta-elétrodo ou tocha no polo positivo (+). CC− = no negativo (−).', 'DC+ = electrode holder or torch on the positive (+). DC− = on the negative (−).')}</p>
       ${table([t('Processo', 'Process'), t('Polaridade', 'Polarity')], [
-        ['111 · ' + t('elétrodo básico (E7018 · E 42 4 B)', 'basic electrode (E7018 · E 42 4 B)'), `${plus} ${t('(alguns também CA: ver a caixa)', '(some also AC: see the box)')}`],
+        ['111 · ' + t('elétrodo básico (E7018 · E 42 4 B)', 'basic electrode (E7018 · E 42 4 B)'), `${plus} ${t('(a ESAB OK 48.00 admite CC−: ver a caixa)', '(ESAB OK 48.00 also allows DC−: see the box)')}`],
         ['111 · ' + t('rutílico (E6013)', 'rutile (E6013)'), t('Ver a caixa (não conferido)', 'See the box (not checked)')],
         ['135 · ' + t('arame maciço MIG/MAG', 'solid wire MIG/MAG'), plus],
         ['136 · ' + t('fluxado com gás', 'gas-shielded flux-cored'), plus],
         ['114 · ' + t('fluxado sem gás (E71T-11, E71T-GS)', 'self-shielded flux-cored (E71T-11, E71T-GS)'), minus],
-        ['138 · metal cored', `${plus} ${t('na maioria: ver a bobina', 'mostly: see the spool')}`],
+        ['138 · metal cored', t('Ver a bobina (não conferido)', 'See the spool (not checked)')],
         ['141 · TIG ' + t('aço e inox', 'steel and stainless'), minus],
         ['141 · TIG ' + t('alumínio', 'aluminium'), `<b>${t('CA', 'AC')}</b>`],
       ])}
-      <p class="muted">${t('Fontes', 'Sources')}: ${src('https://esab.com/esab-university/articles/polarity-in-stick-welding-the-basics-for-beginners/', 'ESAB')} · ${src('https://twi-global.com/technical-knowledge/faqs/faq-when-manual-metal-arc-welding-which-electrode-polarity-should-i-use', 'TWI')}</p>
+      <p class="muted">${t('MIG, fluxado com gás e TIG alumínio: só uma fonte.', 'MIG, gas-shielded flux-cored and TIG aluminium: one source only.')} ${src('https://www.millerwelds.com/resources/article-library/flux-cored-welding-the-basics-for-mild-steel', 'Miller')} · ${src('https://materialwelding.com/types-of-polarity-in-smaw-mig-mag-fcaw-tig-and-saw/', 'MaterialWelding')} · ${src('https://roussakis.com.gr/wp-content/uploads/OK_48.00.pdf', 'ESAB OK 48.00')}</p>
     </section>
     <section class="card"><h2>${t('Corrente do elétrodo básico por diâmetro', 'Basic electrode current by diameter')}</h2>
-      <p class="muted">${t('E 42 4 B 42 H5 / E7018, na posição plana. Na vertical e ao teto, uns 10–15% abaixo.', 'E 42 4 B 42 H5 / E7018, flat position. Vertical and overhead about 10–15% lower.')}</p>
-      ${table(['Ø mm', 'ESAB OK 48.00', 'Lincoln E7018'], [
-        ['2,5', '70 – 110 A', '70 – 110 A (2,4 mm)'],
-        ['3,2', '90 – 140 A', '90 – 160 A'],
-        ['4,0', '125 – 210 A', '120 – 220 A'],
-      ])}
-      <p class="muted">${t('Cada marca tem a sua faixa: use a da sua caixa.', 'Each brand has its own range: use the one on your box.')} ${src('https://roussakis.com.gr/wp-content/uploads/OK_48.00.pdf', 'OK 48.00')} · ${src('https://www.lincolnelectric.com/en/products/jetlh78mrrsp_smaw', 'Lincoln')}</p>
+      <p class="muted">${t('ESAB OK 48.00 (E7018 · E 42 4 B 42 H5). Na vertical e ao teto, um pouco abaixo.', 'ESAB OK 48.00 (E7018 · E 42 4 B 42 H5). Vertical and overhead a little lower.')}</p>
+      ${table(['Ø mm', t('Corrente', 'Current')], [['2,5', '70 – 110 A'], ['3,2', '90 – 140 A'], ['4,0', '120 – 190 A']])}
+      <p class="muted">${t('Cada marca tem a sua faixa: use a da sua caixa.', 'Each brand has its own range: use the one on your box.')} ${src('https://roussakis.com.gr/wp-content/uploads/OK_48.00.pdf', 'ESAB OK 48.00')}</p>
     </section>
     <section class="card"><h2>${t('Estufa e ressecagem (elétrodo básico)', 'Oven and redrying (basic electrode)')}</h2>
+      <p class="caution">⚠️ ${t('Não conferido: as páginas dos fabricantes não abriram. Confirme na caixa ou na ficha.', 'Not checked: the manufacturer pages would not open. Confirm on the box or data sheet.')}</p>
       <dl>
         <div><dt>${t('Lata aberta: guardar na estufa', 'Opened can: keep in the oven')}</dt><dd>120 – 150 °C</dd></div>
         <div><dt>${t('Ressecar (exposto menos de 1 semana, sem água)', 'Redry (exposed under 1 week, no water)')}</dt><dd>340 – 400 °C · 1 h</dd></div>
@@ -45,7 +42,7 @@ export function current(el) {
         <li>${t('Elétrodo molhado ou com revestimento estragado não se aproveita.', 'Wet electrodes or damaged coating cannot be saved.')}</li>
         <li>${t('Lata fechada e intacta não precisa de estufa.', 'A sealed, undamaged can needs no oven.')}</li>
       </ul>
-      <p class="muted">${t('Fonte', 'Source')}: ${src('https://prodcd.lincolnelectric.com/en/Welding-and-Cutting-Resource-Center/Welding-How-Tos/Storing-and-Redrying-Electrodes', 'Lincoln — Storing and Redrying')} · ${src('https://esab.com/us/nam_en/esab-university/blogs/storing-and-redrying-stick-electrodes-the-right-way/', 'ESAB')}</p>
+      <p class="muted">${t('Para confirmar', 'To confirm')}: ${src('https://prodcd.lincolnelectric.com/en/Welding-and-Cutting-Resource-Center/Welding-How-Tos/Storing-and-Redrying-Electrodes', 'Lincoln — Storing and Redrying')} · ${src('https://esab.com/us/nam_en/esab-university/blogs/storing-and-redrying-stick-electrodes-the-right-way/', 'ESAB')}</p>
     </section>`;
 }
 
@@ -90,7 +87,7 @@ const fig = (inner, caption) => `<figure class="art">${inner}<figcaption>${capti
 export function symbols(el) {
   const ref = (y = 55) => `${arrow(90, y)}${line(90, y, 300, y)}`;
   el.innerHTML = `
-    ${caution('Resumo das regras básicas, não conferido com o texto das normas. Em caso de dúvida, pergunte a quem fez o desenho.', 'Summary of the basic rules, not checked against the standards. When in doubt, ask whoever drew it.')}
+    ${caution('Resumo não conferido com as normas. A bandeira de obra e a perna no AWS não têm fonte conferida. Na dúvida, pergunte a quem fez o desenho.', 'Summary not checked against the standards. The field flag and the AWS leg rule have no checked source. When in doubt, ask whoever drew it.')}
     <h2>${t('As partes do símbolo', 'Parts of the symbol')}</h2>
     ${fig(svg(`${ref()}${line(300, 55, 322, 35)}${line(300, 55, 322, 75)}
       ${text(195, 40, t('linha de referência', 'reference line'))}${text(24, 145, t('seta', 'arrow'), 'start')}${text(330, 110, t('cauda: processo (ex.: 135)', 'tail: process (e.g. 135)'), 'end', 14)}`, t('Partes do símbolo', 'Symbol parts')),
@@ -254,7 +251,10 @@ export function about(el) {
       t('ISO 5817 (acima de 3 mm): mordedura, reforço, convexidade, poro, desalinhamento', 'ISO 5817 (above 3 mm): undercut, reinforcement, convexity, pore, misalignment') + ' — ' + src('https://spawacz.waw.pl/en/weld-defects/weld-quality-levels-iso-5817/', 'SpawBaza'),
       t('ISO 9606-1: diâmetros de tubo e espessuras de 3 a 12 mm', 'ISO 9606-1: pipe diameters and 3–12 mm thickness') + ' — ' + src('https://www.therness.com/blog/iso-9606-1-welder-qualification-range-of-approval/', 'Therness'),
       t('Pré-aquecimento: fórmula e limites (EN 1011-2, método B)', 'Preheat: formula and limits (EN 1011-2 method B)') + ' — ' + src('https://service.dillinger.de/d/en/e-service/tools/welding/help/embed_index.shtml', 'Dillinger'),
-      t('Polaridade, corrente do E7018, estufa, tonalidade mínima', 'Polarity, E7018 current, oven, minimum shade') + ' — ' + t('fontes no próprio ecrã', 'sources on each screen'),
+      t('Tonalidade mínima da máscara (EUA)', 'Minimum lens shade (US)') + ' — ' + src('https://www.osha.gov/Publications/OSHAfactsheet-eyeprotection-during-welding.pdf', 'OSHA'),
+      t('Corrente do ESAB OK 48.00 (E7018)', 'ESAB OK 48.00 (E7018) current') + ' — ' + src('https://roussakis.com.gr/wp-content/uploads/OK_48.00.pdf', 'ESAB'),
+      t('Polaridade por processo (parte com uma só fonte)', 'Polarity by process (partly one source)') + ' — ' + t('fontes no próprio ecrã', 'sources on the screen'),
+      t('Símbolos: lado da seta, linha tracejada, a e z, círculo', 'Symbols: arrow side, dashed line, a and z, circle') + ' — ' + src('https://www.twi-global.com/technical-knowledge/job-knowledge/weld-symbols', 'TWI'),
       t('Puxar com escória, empurrar sem escória', 'Drag with slag, push without') + ' — ' + src('https://www.millerwelds.com/resources/article-library/flux-cored-welding-the-basics-for-mild-steel', 'Miller'),
     ])}</section>
     <section class="card"><h2>⚠️ ${t('Fontes não batem', 'Sources disagree')}</h2>${list([
@@ -267,7 +267,9 @@ export function about(el) {
     <section class="card"><h2>${t('Não conferido', 'Not checked')}</h2>${list([
       t('Regra dos 20 A por mm, garganta 0,5–0,7 t, parâmetros sugeridos no Calcular', '20 A per mm rule, 0.5–0.7 t throat, suggested settings in Calculate'),
       t('ISO 5817 até 3 mm (quase tudo), filetes na ISO 9606-1, validade da qualificação', 'ISO 5817 up to 3 mm (almost all), fillets in ISO 9606-1, qualification validity'),
-      t('Rótulos, rebarbar, defeitos (causa e solução), resumos das normas, glossário, símbolos', 'Labels, grinding, defects (cause and fix), standard summaries, glossary, symbols'),
+      t('Estufa e ressecagem, polaridade do 138 e do E6013', 'Oven and redrying, 138 and E6013 polarity'),
+      t('Símbolos: bandeira de obra e perna no AWS', 'Symbols: field flag and AWS leg rule'),
+      t('Rótulos, rebarbar, defeitos (causa e solução), resumos das normas, glossário', 'Labels, grinding, defects (cause and fix), standard summaries, glossary'),
       t('Valores de exemplo do custo; os seus presets são as suas anotações', 'Example cost values; your presets are your own notes'),
     ])}</section>
     <p class="muted">${t('Quando conferir um limite na sua edição da ISO 5817, guarde-o em Qualidade → Aceitação → “Pôr os limites da minha edição”.', 'When you check a limit in your ISO 5817 edition, save it in Quality → Acceptance → “Set limits from my edition”.')}</p>`;
