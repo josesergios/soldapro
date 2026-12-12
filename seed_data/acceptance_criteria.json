@@ -37,6 +37,7 @@
     },
     {
       "code": "504", "draw": "penetration", "joints": ["BW"], "needs": ["root"],
+      "verify": { "pt": "Não conferido (t > 3 mm): fontes públicas indicam nível B = 1 + 0,2 b (o app usa 1 + 0,3 b). No nível C divergem (0,45 b ou 0,6 b). Confira na sua edição.", "en": "Not verified (t > 3 mm): public sources give level B = 1 + 0.2 b (the app uses 1 + 0.3 b). They disagree on level C (0.45 b or 0.6 b). Check your edition." },
       "name": { "pt": "Excesso de penetração", "en": "Excess penetration" },
       "iso": {
         "B": [ { "maxT": 3, "base": 1, "kb": 0.1 }, { "base": 1, "kb": 0.3, "cap": 3 } ],

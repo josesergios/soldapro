@@ -38,6 +38,7 @@ function table(db) {
             return `<div><small>ISO ${lv}${mine ? ` · ${t('minha', 'mine')}` : ''}</small><b>${esc(mine || app)}</b>${mine ? `<small>${t('app (2014)', 'app (2014)')}: ${app}</small>` : r.short ? `<small>${t('só defeitos curtos', 'short only')}</small>` : ''}</div>`;
           })
           .join('')}</div>
+        ${c.verify && !(own?.B && own?.C) ? `<p class="warn">⚠️ ${t(c.verify)}</p>` : ''}
         ${c.isoNote ? `<p class="muted">${t(c.isoNote)}</p>` : ''}
         <p><b>AWS D1.1:</b> ${own?.aws ? `${esc(own.aws)} <span class="badge ok">${t('MINHA', 'MINE')}</span>` : t(c.aws)}</p>
         ${own ? `<p class="muted">${own.edition ? `${t('Edição', 'Edition')}: ${esc(own.edition)} · ` : ''}${own.checked ? `${t('verificado em', 'checked on')} ${esc(own.checked)}` : t('sem data de verificação', 'no check date')}</p>` : ''}

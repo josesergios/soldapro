@@ -47,7 +47,7 @@ export function qual(el, db, args, rerender) {
     $('#out', el).innerHTML = !r ? `<p class="muted">${t('Indique a espessura.', 'Enter the thickness.')}</p>`
       : `<h2>${t('Fica qualificado para', 'You will be qualified for')}</h2><dl>
         <div><dt>${t('Espessura', 'Thickness')}</dt><dd>${range(r.thick)}</dd></div>
-        ${r.dia ? `<div><dt>${t('Diâmetro do tubo', 'Pipe diameter')}</dt><dd>${range(r.dia)}</dd></div>` : ''}</dl>`;
+        ${r.dia ? `<div><dt>${t('Diâmetro do tubo', 'Pipe diameter')}</dt><dd>${range(r.dia)}</dd></div>` : ''}</dl>${Q.joint === 'BW' && Q.thickness >= 12 ? `<p class="warn">⚠️ ${t('Não conferido (t ≥ 12 mm): fontes públicas dão ≥ 3 mm na maioria; o app mostra ≥ 5 mm. Confirme com o examinador.', 'Not verified (t ≥ 12 mm): most public sources give ≥ 3 mm; the app shows ≥ 5 mm. Confirm with the examiner.')}</p>` : ''}`;
   };
   bindNumbers(el, (name, v) => { Q[name] = v; refresh(); });
   onChips($('#q', el), (name, v) => { Q[name] = name === 'thickness' ? Number(v) : v; rerender(); });
