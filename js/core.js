@@ -15,7 +15,11 @@ export const prefs = {
   favs: read('favs', []),
   theme: read('theme', 'dark'),
   hiddenPresets: read('hiddenPresets', []),
-  recent: read('recent', []),
+  backupAt: read('backupAt', 0),
+  cloud: read('cloud', null),
+  cloudDirty: read('cloudDirty', 0),
+  cloudAt: read('cloudAt', 0),
+  cloudError: read('cloudError', ''),
   pins: read('pins', []),
 };
 export function setPref(key, value) {

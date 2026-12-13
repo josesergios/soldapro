@@ -26,6 +26,8 @@ const DEFECT = {
   slag: () => butt + goodButt + `<ellipse class="void" cx="110" cy="72" rx="6" ry="10" transform="rotate(-20 110 72)"/><ellipse class="void" cx="128" cy="80" rx="9" ry="5"/>` + spot(118, 75, 24),
   crack: () => butt + goodButt + `<path class="void line" d="M120 40l-7 16 11 10-9 14 7 18"/>` + spot(119, 70, 34),
   spatter: () => butt + goodButt + [[44, 40, 6], [68, 26, 4], [30, 24, 3], [170, 28, 6], [196, 42, 4], [214, 22, 3], [158, 10, 3], [82, 8, 3]].map((q) => `<circle class="weld" cx="${q[0]}" cy="${q[1]}" r="${q[2]}"/>`).join(''),
+  distortion: () => plate('M10 44L112 62V96L10 78Z') + plate('M230 44L128 62V96L230 78Z') + weld('M112 62Q120 52 128 62V96H112Z') + `<path class="ref" d="M10 78H230"/>` + mark('M30 108Q26 96 30 86M30 86l-7 8M30 86l7 8M210 108Q214 96 210 86M210 86l-7 8M210 86l7 8'),
+  wirejam: () => `<circle class="plate" cx="56" cy="44" r="26"/><circle class="plate" cx="56" cy="98" r="26"/>` + plate('M168 62H232V80H168Z') + `<path class="dimline" d="M4 71H62"/><path class="void line" d="M62 71C96 20 138 30 112 70S70 128 118 110S168 34 134 40S92 104 150 90L168 71"/>` + spot(118, 72, 52),
   fillet: () => tee + weld('M98 44L160 104H98Z'),
 };
 export const defectSvg = (kind, name) => wrap((DEFECT[kind] || DEFECT.fillet)(), name, '0 0 240 138');

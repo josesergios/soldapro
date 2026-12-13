@@ -24,6 +24,17 @@ const POLARITY = () => {
 };
 const E7018 = [['2,5', '70 – 110 A'], ['3,2', '90 – 140 A'], ['4,0', '120 – 190 A']];
 
+// TIG tungsten: [designation, colour pt, colour en, swatch, use pt, use en] (colours: EWM).
+const TUNGSTEN = [
+  ['WL15', 'Dourado', 'Gold', '#d4a517', 'CC e CA: aço, inox, alumínio', 'DC and AC: steel, stainless, aluminium'],
+  ['WL20', 'Azul escuro', 'Dark blue', '#1e4fd6', 'CC e CA: aço, inox, alumínio', 'DC and AC: steel, stainless, aluminium'],
+  ['WC20', 'Cinzento', 'Grey', '#8b929c', 'CC e CA, correntes baixas e médias', 'DC and AC, low and mid current'],
+  ['WZ8', 'Branco', 'White', '#f4f4f4', 'CA: alumínio', 'AC: aluminium'],
+  ['WP', 'Verde', 'Green', '#1f9d55', 'Só CA: alumínio', 'AC only: aluminium'],
+  ['WT20', 'Vermelho', 'Red', '#d32f2f', 'Toriado, radioativo: evitar', 'Thoriated, radioactive: avoid'],
+];
+const TUNGSTEN_MAX = [['1,0', 60], ['1,6', 100], ['2,4', 220], ['3,2', 350]];
+
 // ---- Current, polarity and electrode oven -------------------------------------------------------------
 export function current(el) {
   el.innerHTML = `
@@ -37,6 +48,12 @@ export function current(el) {
       <p class="muted">${t('ESAB OK 48.00 (E7018 · E 42 4 B 42 H5). Na vertical e ao teto, um pouco abaixo.', 'ESAB OK 48.00 (E7018 · E 42 4 B 42 H5). Vertical and overhead a little lower.')}</p>
       ${table(['Ø mm', t('Corrente', 'Current')], E7018.map(([d, a]) => [d, `${a} ${mark('ok')}`]))}
       <p class="muted">${t('Cada marca tem a sua faixa: use a da sua caixa.', 'Each brand has its own range: use the one on your box.')} ${src('https://roussakis.com.gr/wp-content/uploads/OK_48.00.pdf', 'ESAB OK 48.00')}</p>
+    </section>
+    <section class="card"><h2>${t('Tungsténio para TIG', 'TIG tungsten')}</h2>
+      ${table([t('Ponta', 'Tip'), t('Tipo', 'Type'), t('Uso', 'Use')], TUNGSTEN.map(([code, pt, en, color, usePt, useEn]) => [`<span class="swatch" style="background:${color}"></span> ${t(pt, en)}`, code, t(usePt, useEn)]))}
+      <p class="muted">${t('Cores e usos', 'Colours and uses')} ${mark('pub')} ${src('https://www.ewm-group.com/en/specialised-knowledge/colour-codes-for-tungsten-electrodes.html', 'EWM')}</p>
+      ${table(['Ø mm', t('Máximo em CC−', 'Maximum on DC−')], TUNGSTEN_MAX.map(([d, a]) => [d, `${a} A ${mark('pub')}`]))}
+      <p class="muted">${t('São tetos, não a regulação: comece bem abaixo. Em CA, 15 a 30 % menos.', 'These are ceilings, not settings: start well below. On AC, 15 to 30% less.')} ${src('https://weldingtipsandtricks.com/tungsten-electrode-diameter.html', 'Welding Tips and Tricks')}</p>
     </section>
     <section class="card"><h2>${t('Estufa e ressecagem (elétrodo básico)', 'Oven and redrying (basic electrode)')}</h2>
       <p class="caution">⚠️ ${t('Não conferido: as páginas dos fabricantes não abriram. Confirme na caixa ou na ficha.', 'Not checked: the manufacturer pages would not open. Confirm on the box or data sheet.')}</p>
@@ -267,6 +284,8 @@ export function about(el) {
       t('Corrente do ESAB OK 48.00 (E7018)', 'ESAB OK 48.00 (E7018) current') + ' — ' + src('https://roussakis.com.gr/wp-content/uploads/OK_48.00.pdf', 'ESAB'),
       t('Polaridade por processo (parte com uma só fonte)', 'Polarity by process (partly one source)') + ' — ' + t('fontes no próprio ecrã', 'sources on the screen'),
       t('Símbolos: lado da seta, linha tracejada, a e z, círculo', 'Symbols: arrow side, dashed line, a and z, circle') + ' — ' + src('https://www.twi-global.com/technical-knowledge/job-knowledge/weld-symbols', 'TWI'),
+      t('Tungsténio: cores (EWM) e corrente máxima (um só site)', 'Tungsten: colours (EWM) and maximum current (single site)') + ' — ' + t('fontes no próprio ecrã', 'sources on the screen'),
+      t('Distorção: pontos, sequência e soldadura equilibrada', 'Distortion: tacks, sequence and balanced welding') + ' — ' + src('https://www.twi-global.com/technical-knowledge/job-knowledge/distortion-control-prevention-by-fabrication-techniques-036', 'TWI'),
       t('Puxar com escória, empurrar sem escória', 'Drag with slag, push without') + ' — ' + src('https://www.millerwelds.com/resources/article-library/flux-cored-welding-the-basics-for-mild-steel', 'Miller'),
     ])}</section>
     <section class="card"><h2>⚠️ ${t('Fontes não batem', 'Sources disagree')}</h2>${list([

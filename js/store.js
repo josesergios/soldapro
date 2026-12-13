@@ -25,8 +25,16 @@ async function tx(store, mode, fn) {
 export const all = (store) => tx(store, 'readonly', (s) => s.getAll());
 export const keys = (store) => tx(store, 'readonly', (s) => s.getAllKeys());
 export const get = (store, id) => tx(store, 'readonly', (s) => s.get(id));
-export const put = (store, value) => tx(store, 'readwrite', (s) => s.put(value));
-export const remove = (store, id) => tx(store, 'readwrite', (s) => s.delete(id));
+let listener = () => {};
+/** Called after anything that goes into the backup changes (attached PDFs do not). */
+export const onChange = (fn) => { listener = fn; };
+const write = async (store, fn) => {
+  const result = await tx(store, 'readwrite', fn);
+  if (store !== 'docs') listener();
+  return result;
+};
+export const put = (store, value) => write(store, (s) => s.put(value));
+export const remove = (store, id) => write(store, (s) => s.delete(id));
 export const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 // ---- Validation of anything that comes from a form or from a backup file --------------------------
@@ -130,7 +138,7 @@ export async function exportJson() {
 }
 
 /** Validates a backup file and merges it by id. Older backups lack the newer lists. */
-export async function importJson(text) {
+export async function importJson(text, { keepNewer = false } = {}) {
   const data = JSON.parse(text);
   if (data?.app !== 'soldapro' || !Array.isArray(data.notes) || !Array.isArray(data.quals)) throw new Error('invalid backup');
   const list = (k) => (Array.isArray(data[k]) ? data[k].filter((x) => x && x.id) : []);
@@ -142,6 +150,12 @@ export async function importJson(text) {
   const batches = [['notes', notes], ['quals', quals], ['presets', list('presets').map(cleanPreset)], ['norms', list('norms').map(cleanNorm)],
     ['jobs', list('jobs').map(cleanJob)], ['logs', list('logs').map(cleanLog)], ['limits', list('limits').map(cleanLimit).filter((l) => l.id)]];
   let count = 0;
-  for (const [store, items] of batches) for (const item of items) { await put(store, item); count += 1; }
+  for (const [store, items] of batches) {
+    for (const item of items) {
+      if (keepNewer && ((await get(store, item.id))?.updated || 0) > (item.updated || 0)) continue;
+      await put(store, item);
+      count += 1;
+    }
+  }
   return count;
 }

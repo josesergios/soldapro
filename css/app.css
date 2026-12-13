@@ -77,7 +77,7 @@ main { max-width: 640px; margin: 0 auto; padding: 14px 14px calc(96px + env(safe
 form.row .btn { width: 64px; flex: none; }
 
 .field { display: block; margin: 10px 0; font-weight: 600; }
-input[type="text"], input[type="number"], input[type="search"], input[type="file"], input[type="date"], select, textarea { display: block; width: 100%; min-height: 52px; margin-top: 4px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; font-size: 1.1rem; }
+input[type="text"], input[type="password"], input[type="number"], input[type="search"], input[type="file"], input[type="date"], select, textarea { display: block; width: 100%; min-height: 52px; margin-top: 4px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; font-size: 1.1rem; }
 .search { margin: 0 0 8px; }
 .check { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .check input { width: 26px; height: 26px; accent-color: var(--accent); flex: none; }
@@ -342,3 +342,4 @@ html { scrollbar-color: var(--line) var(--bg); }
   .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   #list, #results, [data-route="defects"] #main > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+.swatch { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--muted); vertical-align: -2px; margin-right: 4px; }

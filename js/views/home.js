@@ -3,6 +3,7 @@ import { buildIndex, search, suggest } from '../search.js';
 import { posLabel } from '../calc.js';
 import { jointSvg } from '../svg.js';
 import { icon } from '../icons.js';
+import * as store from '../store.js';
 import { modules, GROUPS } from '../modules.js';
 
 const TYPE = {
@@ -11,17 +12,40 @@ const TYPE = {
 };
 
 const tile = ([href, name, title, sub]) => `<a class="tile" href="${href}"><span class="icon">${icon(name)}</span><strong>${title}</strong><small>${sub}</small></a>`;
-/** All screens, in their groups. */
-const grid = () => Object.entries(GROUPS())
-  .map(([key, label]) => `<h2 class="group">${label}</h2><div class="grid">${modules().filter((m) => m[4] === key).map(tile).join('')}</div>`).join('');
+/** Screens in their groups. Home leaves out the ones kept under "More". */
+const ONLY_IN_MORE = ['#/cost', '#/jobs'];
+const grid = (skip = []) => Object.entries(GROUPS())
+  .map(([key, label]) => `<h2 class="group">${label}</h2><div class="grid">${modules().filter((m) => m[4] === key && !skip.includes(m[0])).map(tile).join('')}</div>`).join('');
 
-/** Pinned screens and the last ones opened, above everything else. */
+/** Pinned screens, above everything else. */
 function shortcuts() {
   const all = modules();
   const pins = (prefs.pins || []).map((h) => all.find((m) => m[0] === h)).filter(Boolean);
-  const recent = (prefs.recent || []).filter((h) => !(prefs.pins || []).includes(h)).map((h) => all.find((m) => m[0] === h)).filter(Boolean);
-  return `${pins.length ? `<h2 class="group">★ ${t('Fixados', 'Pinned')}</h2><div class="grid">${pins.map(tile).join('')}</div>` : ''}
-    ${recent.length ? `<h2 class="group">${t('Consultados por último', 'Recently opened')}</h2><div class="chips recent">${recent.map(([href, name, title]) => `<a class="chip" href="${href}">${icon(name)} ${title}</a>`).join('')}</div>` : ''}`;
+  return pins.length ? `<h2 class="group">★ ${t('Fixados', 'Pinned')}</h2><div class="grid">${pins.map(tile).join('')}</div>` : '';
+}
+
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+/** Everything lives only on this device: after a week without an export, ask for one. */
+async function backupReminder(box, db) {
+  if (prefs.cloud) {
+    if (prefs.cloudError) box.innerHTML = `<section class="card"><p class="warn">⚠️ ${t('O backup automático falhou.', 'The automatic backup failed.')}</p><a class="btn" href="#/notes">${t('Ver o backup', 'See the backup')}</a></section>`;
+    return;
+  }
+  let has = db.custom.length || Object.keys(db.limits || {}).length;
+  try {
+    for (const name of ['notes', 'quals', 'norms', 'jobs', 'logs']) has ||= (await store.keys(name)).length;
+  } catch { return; }
+  if (!has) return;
+  if (!prefs.backupAt) return setPref('backupAt', Date.now());
+  if (Date.now() - prefs.backupAt < WEEK) return;
+  box.innerHTML = `<section class="card"><h2>${t('Guarde uma cópia', 'Save a copy')}</h2>
+    <p>${t('Há mais de uma semana sem backup. As suas anotações ficam só neste aparelho.', 'No backup for over a week. Your notes are only on this device.')}</p>
+    <div class="row"><a class="btn" href="#/notes">${t('Fazer backup', 'Back up')}</a>
+    <button type="button" class="btn secondary" id="later">${t('Lembrar depois', 'Remind me later')}</button></div></section>`;
+  box.querySelector('#later').addEventListener('click', () => {
+    setPref('backupAt', Date.now());
+    box.innerHTML = '';
+  });
 }
 
 /** A symptom shows cause and fix right in the results. */
@@ -48,7 +72,7 @@ export function home(el, db) {
     <input type="search" id="q" class="search" autocomplete="off" value="${esc(query)}"
       placeholder="${t('Buscar: 136, PF, E7018, 9606, rebarbar…', 'Search: 136, PF, E7018, 9606, grind…')}" aria-label="${t('Busca universal', 'Universal search')}">
     <div id="results" aria-live="polite"></div>
-    <div id="menu">${shortcuts()}${favourites(db)}${grid()}
+    <div id="menu"><div id="backup"></div>${shortcuts()}${favourites(db)}${grid(ONLY_IN_MORE)}
       <p class="rule"><strong>${t('Regra de ouro', 'Golden rule')}:</strong> ${t('Tem escória (111, 136)? PUXA. Não tem (135, 138, 141)? EMPURRA — salvo se a WPS mandar.', 'Slag (111, 136)? DRAG. No slag (135, 138, 141)? PUSH — unless the WPS says otherwise.')}</p>
     </div>`;
   const input = $('#q', el);
@@ -68,6 +92,7 @@ export function home(el, db) {
     if (b) { input.value = b.dataset.try; run(); }
   });
   run();
+  backupReminder($('#backup', el), db);
 }
 
 export function more(el, db, args, rerender) {

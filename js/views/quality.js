@@ -5,7 +5,7 @@ import { norm } from '../search.js';
 import { isoLimit, throat } from '../calc.js';
 import { defectSvg } from '../svg.js';
 
-const state = { joint: 'BW', thickness: 10, width: 12, root: 3, throat: 5 };
+const state = { joint: 'BW', thickness: 10, width: 12, root: 3, throat: 5, query: '' };
 
 const field = (id, label) =>
   `<label class="field">${label} <input type="number" data-f="${id}" inputmode="decimal" min="0.5" max="200" step="0.5" value="${state[id]}"></label>`;
@@ -16,8 +16,15 @@ const isoMark = (code, level, t3) => (t3 <= 3 || (code === '504' && level !== 'D
 function table(db) {
   const { joint, thickness: th, width, root } = state;
   if (!(th > 0)) return `<p class="muted">${t('Indique a espessura.', 'Enter the thickness.')}</p>`;
-  return db.criteria.items
-    .filter((c) => c.joints.includes(joint))
+  const words = norm(state.query).split(/\s+/).filter(Boolean);
+  const found = db.criteria.items.filter((c) => {
+    if (!c.joints.includes(joint)) return false;
+    const tags = db.defects.find((d) => d.code === c.code)?.tags || '';
+    const key = norm(`${c.code} ${c.name.pt} ${c.name.en} ${tags}`);
+    return words.every((w) => key.includes(w));
+  });
+  if (!found.length) return `<p class="muted">${t('Nada encontrado.', 'Nothing found.')}</p>`;
+  return found
     .map((c) => {
       const own = db.limits?.[c.code];
       const b = c.needs.includes('root') ? root : width;
@@ -92,6 +99,7 @@ export function criteria(el, db, args, rerender) {
     ${field('width', t('Largura do cordão b (mm)', 'Weld width b (mm)'))}
     ${fw ? field('throat', t('Garganta a (mm)', 'Throat a (mm)')) : field('root', t('Largura da raiz (mm)', 'Root width (mm)'))}
     ${fw ? `<p class="rule" id="a"></p>` : ''}
+    <input type="search" class="search" id="cq" value="${esc(state.query)}" placeholder="${t('Buscar defeito: 501, mordedura, poro…', 'Find a defect: 501, undercut, pore…')}" aria-label="${t('Buscar nos limites', 'Search the limits')}">
     <div id="out"></div>
     <p class="muted">${t('ISO 5817: B = mais exigente, C = intermédio, D = moderado. Códigos de defeito: ISO 6520-1.', 'ISO 5817: B = stringent, C = intermediate, D = moderate. Defect codes: ISO 6520-1.')}</p></div>`;
   const refresh = () => {
@@ -107,6 +115,10 @@ export function criteria(el, db, args, rerender) {
       refresh();
     }),
   );
+  $('#cq', el).addEventListener('input', (ev) => {
+    state.query = ev.target.value;
+    refresh();
+  });
   onChips($('#k', el), (name, v) => {
     state[name] = v;
     rerender();

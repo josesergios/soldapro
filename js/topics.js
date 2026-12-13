@@ -1,7 +1,9 @@
 // Screens that hold reference text, so the universal search can find them. Pure module.
 export const TOPICS = [
   { route: '#/current', title: { pt: 'Corrente e polaridade (CC+, CC−, CA)', en: 'Current and polarity (DC+, DC−, AC)' },
-    keys: 'polaridade corrente amperagem amperes cc+ cc- dcep dcen ca ac elétrodo eletrodo 7018 6013 tig mig mag fluxado faixa diâmetro positivo negativo polo' },
+    keys: 'polaridade corrente amperagem amperes cc+ cc- dcep dcen ca ac elétrodo eletrodo 7018 6013 tig mig mag fluxado faixa diâmetro positivo negativo polo 2,5 3,2 4,0 2.5 3.2 4.0' },
+  { route: '#/current', title: { pt: 'Tungsténio para TIG: cores e corrente', en: 'TIG tungsten: colours and current' },
+    keys: 'tungstenio elétrodo tig 141 cor cores wp wl15 wl20 wc20 wt20 wz8 dourado azul cinzento vermelho diâmetro corrente' },
   { route: '#/current', title: { pt: 'Estufa e ressecagem de elétrodos básicos', en: 'Electrode oven and redrying' },
     keys: 'estufa ressecar secar humidade umidade básico 7018 armazenar guardar forno lata aberta hidrogénio' },
   { route: '#/shade', title: { pt: 'Tonalidade do filtro da máscara', en: 'Welding lens shade' },
@@ -27,4 +29,5 @@ export const SYNONYMS = {
   amperagem: ['corrente', 'amper'], amperes: ['corrente', 'amper'], esmerilhar: ['rebarbar'], lixar: ['rebarbar'], retificar: ['rebarbar'],
   respingos: ['salpicos'], salpicos: ['respingos'], umidade: ['humidade'], eletrodo: ['elétrodo', 'eletrodo'], eletrodos: ['elétrodo'],
   mascara: ['máscara', 'tonalidade'], simbologia: ['símbolo', 'simbolo'], terra: ['massa'], solda: ['soldadura', 'solda'],
+  vazao: ['caudal'], stickout: ['stick-out'], tungsteno: ['tungstenio'],
 };

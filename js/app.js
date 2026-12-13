@@ -1,4 +1,5 @@
 import { t, prefs, setPref, applyTheme, $ } from './core.js';
+import * as cloud from './cloud.js';
 import { icon } from './icons.js';
 import { modules, GROUPS, tabsFor, tileOf } from './modules.js';
 import { processSheet, current, shade, symbols, convert, checklist, quiz, about } from './views/learn.js';
@@ -69,19 +70,14 @@ const ROUTES = {
 
 // Standards that each screen relies on, shown at the bottom so a PDF can be attached to each one.
 const REFS = {
-  calc: ['iso14175', 'iso9692', 'iso4063'],
-  presets: ['iso15609', 'iso15614', 'iso4063'],
   decoder: ['iso2560', 'iso14341', 'iso17632', 'iso636', 'awsa5'],
   positions: ['iso6947', 'awsd11', 'iso9606-1'],
-  jobs: ['iso3834', 'iso17637', 'iso9606-1'],
   equiv: ['iso6947', 'awsd11', 'iso9606-1', 'iso9606-2'],
   grind: ['iso5817', 'iso17637'],
   qual: ['iso9606-1', 'iso9606-2', 'iso6947', 'iso5817', 'iso17637'],
   criteria: ['iso5817', 'iso10042', 'iso6520', 'awsd11', 'en1090', 'iso17637'],
   defects: ['iso6520', 'iso5817', 'iso17637'],
   preheat: ['en1011', 'iso13916'],
-  heat: ['en1011'],
-  cost: ['iso14175', 'iso9692', 'iso15609'],
   glossary: ['iso4063', 'iso6947', 'iso2553', 'awsa30'],
 };
 
@@ -161,12 +157,7 @@ async function render({ keepScroll = false } = {}) {
   await view(el, db, args, () => render({ keepScroll: true }));
   // Sub-pages (edit forms, one item) have their own back button; selector routes still get the tabs.
   if ((!args.length || ['positions', 'glossary', 'decoder'].includes(name)) && el.isConnected) el.insertAdjacentHTML('afterbegin', tabsFor(name));
-  // Last screens opened, for the home page (by tile, so tabs of one tile count once).
-  if (name && name !== 'more' && name !== 'about') {
-    const tile = tileOf(name);
-    if (modules().some((m) => m[0] === tile)) setPref('recent', [tile, ...(prefs.recent || []).filter((x) => x !== tile)].slice(0, 4));
-  }
-  if (REFS[name] && !(name === 'presets' && args[0])) el.insertAdjacentHTML('beforeend', relatedNorms(db, REFS[name]));
+  if (REFS[name]) el.insertAdjacentHTML('beforeend', relatedNorms(db, REFS[name]));
   window.scrollTo(0, keepScroll ? y : 0);
 }
 
@@ -175,6 +166,12 @@ $('#theme').addEventListener('click', () => {
   render({ keepScroll: true });
 });
 window.addEventListener('hashchange', () => render());
+
+// Automatic backup, when the user has set it up: after changes, when the network returns and on leaving.
+store.onChange(() => { if (prefs.cloud) cloud.changed(); });
+window.addEventListener('online', () => cloud.flush());
+document.addEventListener('visibilitychange', () => cloud.flush());
+cloud.flush();
 
 // "/" jumps to the search box on the current screen (like most sites on a computer).
 window.addEventListener('keydown', (ev) => {

@@ -16,7 +16,7 @@ Assistente de bolso para soldagem, em português e inglês, que funciona sem int
 - **Obras e registos**: horas (com cronómetro), metros, WPS, soldador e inspeção por trecho; exporta CSV para a fatura.
 - **Notas** com foto e **backup** em JSON (notas, presets, normas, obras e registos).
 
-Tudo o que o utilizador cria fica só no aparelho (IndexedDB e localStorage).
+Tudo o que o utilizador cria fica no aparelho (IndexedDB e localStorage). Opcionalmente, o utilizador pode ligar um backup automático ao seu próprio bucket Backblaze B2 (os PDF anexados não entram).
 
 ## Rodar
 

@@ -54,7 +54,7 @@ async function listView(el) {
         <small>${esc([j.client, j.place].filter(Boolean).join(' · '))}</small>
         <small>${s.count} ${t('registos', 'entries')} · ${round(s.metres, 1)} m · ${round(s.hours, 1)} h</small></a>`;
     }).join('') : `<p class="muted">${t('Ainda não tem obras. Crie uma para registar soldas, horas e inspeções, e exportar para a fatura.', 'No jobs yet. Create one to log welds, hours and inspections, and export for invoicing.')}</p>`}
-    <p class="muted">${t('Tudo fica só neste aparelho. Use o backup em Minhas Notas para guardar uma cópia.', 'Everything stays on this device. Use the backup in My Notes to keep a copy.')}</p>`;
+    <p class="muted">${t('Os dados ficam no aparelho. Use o backup em Minhas Notas para guardar uma cópia.', 'Data stays on this device. Use the backup in My Notes to keep a copy.')}</p>`;
 }
 
 // ---- Job form ------------------------------------------------------------------------------------
