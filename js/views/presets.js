@@ -44,7 +44,7 @@ export function presetCard(p, open) {
   const fav = isFav(p.id);
   return `
     <details class="card preset" ${open ? 'open' : ''}>
-      <summary>${fav ? '<span class="star">★</span>' : ''}<span class="badge">${esc(p.process.join('+'))}</span>${pos ? posBadges(pos, p.joint) : `<span class="badge ghost">${t('Geral', 'General')}</span>`}${p.joint ? `<span class="badge ghost">${p.joint}</span>` : ''}${p.custom ? `<span class="badge ok">${t('Meu', 'Mine')}</span>` : ''}<strong>${esc(t(p.title))}</strong></summary>
+      <summary>${fav ? '<span class="star">★</span>' : ''}<span class="badge">${esc(p.process.join('+'))}</span>${pos ? posBadges(pos, p.joint) : `<span class="badge ghost">${t('Geral', 'General')}</span>`}${p.joint ? `<span class="badge ghost">${p.joint}</span>` : ''}${p.custom ? `<span class="badge ok">${p.base ? t('Ajustado', 'Adjusted') : t('Meu', 'Mine')}</span>` : ''}<strong>${esc(t(p.title))}</strong></summary>
       ${details(p)}
       ${pictures}
       ${passes ? `<table>${passes}</table>` : ''}
@@ -53,15 +53,15 @@ export function presetCard(p, open) {
       ${dir ? `<p>➡️ ${t('Avanço anotado', 'Recorded travel')}: <b>${dirLabel(dir)}</b></p>` : ''}
       ${!dir && pos && !hybrid ? `<p>➡️ ${t('Sentido pela regra de ouro', 'Golden-rule travel')}: <b>${dirLabel(travel({ process: p.process[0], position: pos, hand: prefs.hand }).direction)}</b></p>` : ''}
       ${p.note ? `<p class="warn">${esc(t(p.note))}</p>` : ''}
-      ${p.process.includes('111') && !p.custom ? '<p class="muted">CC+ · E42 4 B 42 H5 / E7018 H4 R</p>' : ''}
+      ${p.process.includes('111') && (!p.custom || p.base) ? '<p class="muted">CC+ · E42 4 B 42 H5 / E7018 H4 R</p>' : ''}
       <p class="rule">${grindTip(p)} <a href="#/grind">${t('Guia', 'Guide')}</a></p>
       ${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(t(p.title))}">` : ''}
       <div class="row">
         <button type="button" class="btn secondary fav" data-fav="${esc(p.id)}" aria-pressed="${fav}">${icon('star')} ${fav ? t('Favorito', 'Favourite') : t('Favoritar', 'Add favourite')}</button>
-        ${p.custom ? `<a class="btn secondary" href="#/presets/edit/${esc(p.id)}">${t('Editar', 'Edit')}</a>
-        <button type="button" class="btn secondary" data-del="${esc(p.id)}">${t('Apagar', 'Delete')}</button>`
-        : `<a class="btn secondary" href="#/presets/edit/copy-${esc(p.id)}">${t('Criar a minha versão', 'Create my version')}</a>
-        <button type="button" class="btn secondary" data-hide="${esc(p.id)}">${t('Esconder', 'Hide')}</button>`}
+        <a class="btn secondary" href="#/presets/edit/${esc(p.id)}">${p.custom && !p.base ? t('Editar', 'Edit') : t('Ajustar', 'Adjust')}</a>
+        ${p.base ? `<button type="button" class="btn secondary" data-reset="${esc(p.base)}">${t('Repor o original', 'Restore original')}</button>`
+        : p.custom ? `<button type="button" class="btn secondary" data-del="${esc(p.id)}">${t('Apagar', 'Delete')}</button>`
+        : `<button type="button" class="btn secondary" data-hide="${esc(p.id)}">${t('Esconder', 'Hide')}</button>`}
       </div>
     </details>`;
 }
@@ -71,7 +71,12 @@ function bindCards(el, rerender) {
     const fav = ev.target.closest('[data-fav]');
     const del = ev.target.closest('[data-del]');
     const hide = ev.target.closest('[data-hide]');
-    if (hide) {
+    const reset = ev.target.closest('[data-reset]');
+    if (reset) {
+      if (!confirm(t('Repor os valores originais? As suas alterações neste preset são apagadas.', 'Restore the original values? Your changes to this preset are deleted.'))) return;
+      await store.remove('presets', `u-${reset.dataset.reset}`);
+      rerender();
+    } else if (hide) {
       setPref('hiddenPresets', [...new Set([...(prefs.hiddenPresets || []), hide.dataset.hide])]);
       location.hash = '#/presets';
       rerender();
@@ -111,23 +116,28 @@ function list(el, db, rerender) {
   bindCards(el, rerender);
 }
 
-const passRow = (s = {}) => `<div class="pass">
-  <input name="pname" maxlength="100" placeholder="${t('Passe (ex.: Raiz)', 'Pass (e.g. Root)')}" value="${esc(s.name ? t(s.name) : '')}" aria-label="${t('Nome do passe', 'Pass name')}">
+const passRow = (s = {}, i = '') => `<div class="pass" data-i="${i}">
+  ${s.process ? `<span class="tag">${esc(s.process)}</span>` : ''}<input name="pname" maxlength="100" placeholder="${t('Passe (ex.: Raiz)', 'Pass (e.g. Root)')}" value="${esc(s.name ? t(s.name) : '')}" aria-label="${t('Nome do passe', 'Pass name')}">
   <button type="button" class="icon-btn" data-rm aria-label="${t('Remover passe', 'Remove pass')}">✕</button>
   <div class="row4">${[['wfs', 'm/min'], ['volts', 'V'], ['amps', 'A'], ['diameter', 'Ø mm']]
-    .map(([k, ph]) => `<input name="${k}" maxlength="20" inputmode="decimal" placeholder="${ph}" value="${esc(s[k])}" aria-label="${ph}">`).join('')}</div>
+    .map(([k, ph]) => `<input name="${k}" maxlength="20" placeholder="${ph}" value="${esc(s[k])}" aria-label="${ph}">`).join('')}</div>
+  ${s.note ? `<input name="pnote" maxlength="300" value="${esc(t(s.note))}" aria-label="${t('Observação do passe', 'Pass remark')}">` : ''}
 </div>`;
 
 async function form(el, db, id) {
-  const seed = id.startsWith('copy-') ? db.presets.find((p) => p.id === id.slice(5)) : null;
-  const editing = id === 'new' || seed ? null : db.custom.find((p) => p.id === id);
-  const src = editing || seed;
-  const draft = { process: src?.process[0] || '135', joint: src?.joint || '', position: src?.position || '' };
+  // A built-in preset is adjusted in place: the change is saved apart, so the original can be restored.
+  const original = db.presets.find((p) => p.id === id);
+  const editing = id === 'new' ? null : db.custom.find((p) => (original ? p.base === id : p.id === id));
+  const src = editing || original;
+  const hybrid = src?.process.length > 1;
+  const draft = { process: src?.process[0] || '135', joint: src?.joint || '', position: src?.position || '', direction: src?.direction || '' };
+  const backId = original ? id : editing?.id;
   el.innerHTML = `<form class="card" id="pf">
-    <h2>${editing ? t('Editar preset', 'Edit preset') : seed ? t('A minha versão do preset', 'My version of the preset') : t('Anotar parametrização', 'Save settings')}</h2>${seed ? `<p class="muted">${t('Cópia editável; o original fica como está e pode ser escondido depois. Só o primeiro processo é copiado.', 'Editable copy; the original stays as it is and can be hidden afterwards. Only the first process is copied.')}</p>` : ''}
-    <h3>${t('Processo', 'Process')}</h3>${chips('process', [...PROCESSES, '131'].map((p) => [p, p]), draft.process)}
+    <h2>${original ? t('Ajustar preset', 'Adjust preset') : editing ? t('Editar preset', 'Edit preset') : t('Anotar parametrização', 'Save settings')}</h2>${original ? `<p class="muted">${t('O original fica guardado: pode repô-lo quando quiser.', 'The original is kept: you can restore it at any time.')}</p>` : ''}
+    <h3>${t('Processo', 'Process')}</h3>${hybrid ? `<p>${esc(src.process.join('+'))}</p>` : chips('process', [...PROCESSES, '131'].map((p) => [p, p]), draft.process)}
     <h3>${t('Junta', 'Joint')}</h3>${chips('joint', [['', t('Nenhuma', 'None')], ['BW', 'BW'], ['FW', 'FW']], draft.joint)}
     <h3>${t('Posição', 'Position')}</h3>${chips('position', [['', t('Geral', 'General')], ...POSITIONS.map((p) => [p, `${p}<small class="aws">${aws(p)}</small>`])], draft.position)}
+    <h3>${t('Sentido', 'Travel')}</h3>${chips('direction', [['', t('Pela regra', 'By the rule')], ...['LR', 'RL', 'UP', 'DN'].map((d) => [d, dirLabel(d)])], draft.direction)}
     <label class="field">${t('Título', 'Title')} <input type="text" name="title" required maxlength="200" value="${esc(src ? t(src.title) : '')}" placeholder="${t('Ex.: Estrutura 8 mm obra X', 'E.g. 8 mm frame job X')}"></label>
     ${[['machine', t('Máquina (marca e modelo)', 'Machine (brand and model)'), t('Ex.: ESAB Aristo 500', 'E.g. ESAB Aristo 500'), 120],
       ['baseMaterial', t('Material de base', 'Base material'), 'S355 · 304L · 5083', 120],
@@ -138,14 +148,15 @@ async function form(el, db, id) {
     <label class="field">${t('Programa e ajustes da máquina', 'Machine programme and settings')} <textarea name="setup" rows="2" maxlength="500" placeholder="${t('Ex.: sinérgico 3, indutância +2, pulsado', 'E.g. synergic 3, inductance +2, pulse')}">${esc(src?.setup)}</textarea></label>
     <label class="field">${t('Gás (L/min)', 'Gas (L/min)')} <input type="text" name="gas" maxlength="20" inputmode="decimal" value="${esc(src?.gasFlow)}"></label>
     <h3>${t('Passes', 'Passes')}</h3>
-    <div id="passes">${(src?.passes?.length ? src.passes : [{}]).map(passRow).join('')}</div>
+    <div id="passes">${src?.passes?.length ? src.passes.map(passRow).join('') : passRow()}</div>
     <button type="button" class="btn secondary" id="addp">+ ${t('Passe', 'Pass')}</button>
     <label class="field">${t('Técnica e observações', 'Technique and remarks')} <textarea name="tech" rows="3" maxlength="2000">${esc(src?.technique ? t(src.technique) : '')}</textarea></label>
+    ${src?.note ? `<label class="field">${t('Aviso em destaque', 'Highlighted warning')} <textarea name="note" rows="2" maxlength="500">${esc(t(src.note))}</textarea></label>` : ''}
     <label class="field">${t('Foto do cordão', 'Bead photo')} <input type="file" name="photo" accept="image/*"></label>
     ${editing?.photo ? `<label class="check"><input type="checkbox" name="nophoto"> <span>${t('Remover foto atual', 'Remove current photo')}</span></label>` : ''}
     <p class="warn" id="err" hidden></p>
     <button class="btn">${t('Guardar', 'Save')}</button>
-    <a class="btn secondary" href="#/presets${editing ? `/${esc(editing.id)}` : ''}">${t('Cancelar', 'Cancel')}</a>
+    <a class="btn secondary" href="#/presets${backId ? `/${esc(backId)}` : ''}">${t('Cancelar', 'Cancel')}</a>
   </form>`;
   const f = $('#pf', el);
   // Chips here only mark the choice, so typed text is never lost to a re-render.
@@ -159,20 +170,25 @@ async function form(el, db, id) {
     ev.preventDefault();
     try {
       const both = (s) => (s.trim() ? { pt: s.trim(), en: s.trim() } : undefined);
+      // Untouched texts keep their two languages.
+      const keep = (old, s) => (old && s.trim() === t(old) ? old : both(s));
       const passes = [...f.querySelectorAll('.pass')].map((row) => {
-        const v = (n) => row.querySelector(`[name="${n}"]`).value.trim();
-        return { name: both(v('pname')) || { pt: '', en: '' }, wfs: v('wfs'), volts: v('volts'), amps: v('amps'), diameter: v('diameter') };
+        const old = row.dataset.i ? src.passes[row.dataset.i] : undefined;
+        const v = (n) => row.querySelector(`[name="${n}"]`)?.value.trim() || '';
+        return { name: keep(old?.name, v('pname')) || { pt: '', en: '' }, process: old?.process, note: keep(old?.note, v('pnote')), wfs: v('wfs'), volts: v('volts'), amps: v('amps'), diameter: v('diameter') };
       }).filter((s) => s.name.pt || s.wfs || s.volts || s.amps || s.diameter);
       const file = f.elements.photo.files[0];
       let photo = f.elements.nophoto?.checked ? null : editing?.photo || null;
       if (file) photo = await compress(file);
       const preset = store.cleanPreset({
-        id: editing?.id || store.newId(), process: [draft.process], joint: draft.joint, position: draft.position,
-        title: both(f.elements.title.value), technique: both(f.elements.tech.value), gasFlow: f.elements.gas.value.trim(), passes, photo,
+        id: original ? id : editing?.id || store.newId(), base: original ? id : null,
+        process: hybrid ? src.process : [draft.process], joint: draft.joint, position: draft.position, direction: draft.direction,
+        title: keep(src?.title, f.elements.title.value), technique: keep(src?.technique, f.elements.tech.value),
+        note: keep(src?.note, f.elements.namedItem('note')?.value || ''), gasFlow: f.elements.gas.value.trim(), passes, photo,
         ...Object.fromEntries(['machine', 'setup', 'baseMaterial', 'filler', 'gasType', 'thickness'].map((k) => [k, f.elements.namedItem(k).value.trim()])),
       });
       await store.put('presets', preset);
-      location.hash = `#/presets/${preset.id}`;
+      location.hash = `#/presets/${original ? id : preset.id}`;
     } catch {
       const err = $('#err', el);
       err.hidden = false;

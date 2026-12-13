@@ -1,5 +1,5 @@
 // Offline-first service worker. Bump VERSION whenever any file below changes.
-const VERSION = 'soldapro-v38';
+const VERSION = 'soldapro-v39';
 const FILES = [
   './',
   './index.html',

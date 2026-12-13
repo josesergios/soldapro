@@ -271,3 +271,16 @@ test('own parameter notes keep machine and materials, and are searchable', () =>
   for (const [k, v] of Object.entries({ machine: 'Fronius TPS', filler: 'G4Si1', baseMaterial: 'S355', setup: 'pulsado', gasType: 'M21', thickness: '10' })) assert.equal(p[k], v, k);
   assert.ok(search(buildIndex({ ...db, allPresets: [p] }), 'fronius').length > 0);
 });
+
+test('an adjusted built-in preset keeps hybrid process, travel and pass notes', async () => {
+  const { cleanPreset } = await import('../js/store.js');
+  const seed = json('presets_campo').presets.find((p) => p.id === 'hib-pf-bw');
+  const out = cleanPreset({ ...seed, base: seed.id });
+  assert.equal(out.id, 'u-hib-pf-bw');
+  assert.deepEqual(out.process, ['138', '136']);
+  assert.equal(out.direction, 'UP');
+  assert.equal(out.passes[1].process, '136');
+  assert.deepEqual(out.passes[0].note, seed.passes[0].note);
+  assert.equal(cleanPreset(json('presets_campo').presets.find((p) => p.id === '135-pa-bw10')).thickness, '10');
+  assert.deepEqual(cleanPreset({ process: ['138', '136'] }).process, ['138']);
+});

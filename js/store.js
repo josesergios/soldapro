@@ -43,20 +43,27 @@ const ORGS = ['ISO', 'EN', 'AWS', 'ASME', 'API', 'NR', 'NASA', 'Outra'];
 const CATS = ['base', 'qualification', 'procedure', 'quality', 'inspection', 'consumables', 'structures', 'safety', 'pipe'];
 
 export function cleanPreset(p) {
+  // `base` marks the user's adjusted version of a built-in preset; only those keep a hybrid process.
+  const base = /^[\w-]{1,58}$/.test(p.base) ? p.base : null;
+  const known = (Array.isArray(p.process) ? p.process : []).filter((x) => PROCESSES.includes(x));
   return {
     id: `u-${str(p.id, 60).replace(/^u-/, '')}`,
     custom: true,
-    process: [PROCESSES.includes(p.process?.[0]) ? p.process[0] : '135'],
+    base,
+    process: known.length ? known.slice(0, base ? 2 : 1) : ['135'],
     position: /^(PA|PB|PC|PD|PE|PF|PH)$/.test(p.position) ? p.position : null,
     joint: p.joint === 'BW' || p.joint === 'FW' ? p.joint : null,
     title: bilingual(p.title, 200) || { pt: 'Preset', en: 'Preset' },
     technique: bilingual(p.technique, 2000),
+    note: bilingual(p.note, 500),
+    direction: /^(LR|RL|UP|DN)$/.test(p.direction) ? p.direction : null,
     gasFlow: str(p.gasFlow, 20),
     // Free text the welder writes down about their own set-up.
     machine: str(p.machine, 120), setup: str(p.setup, 500), baseMaterial: str(p.baseMaterial, 120), filler: str(p.filler, 120),
-    gasType: str(p.gasType, 60), thickness: str(p.thickness, 30),
+    gasType: str(p.gasType, 60), thickness: str(String(p.thickness ?? ''), 30),
     passes: (Array.isArray(p.passes) ? p.passes : []).slice(0, 20).map((s) => ({
       name: bilingual(s?.name, 100) || { pt: '', en: '' },
+      process: PROCESSES.includes(s?.process) ? s.process : '', note: bilingual(s?.note, 300),
       wfs: str(s?.wfs, 20), volts: str(s?.volts, 20), amps: str(s?.amps, 20), diameter: str(s?.diameter, 20),
     })),
     photo: isPhoto(p.photo) ? p.photo : null,

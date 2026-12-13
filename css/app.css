@@ -149,6 +149,11 @@ h2 small { display: inline; font-weight: 400; margin-left: 6px; }
 .pass { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .pass .row4 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .pass input { margin-top: 0; min-height: 48px; padding: 8px; font-size: 1rem; min-width: 0; }
+.pass .row4 input { padding: 8px 4px; text-align: center; }
+.pass > .tag { grid-column: 1 / -1; justify-self: start; }
+.pass input[name="pnote"] { grid-column: 1 / -1; }
+.preset .row { flex-wrap: wrap; }
+.preset .row .btn { flex: 1 1 40%; }
 .btn .ico { width: 22px; height: 22px; }
 .fav[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 .star { color: var(--accent); margin-right: 6px; font-size: 1.1rem; }

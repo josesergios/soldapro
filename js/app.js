@@ -141,7 +141,10 @@ async function render({ keepScroll = false } = {}) {
   try { own = (await store.all('norms')).sort((x, y) => y.updated - x.updated); } catch { /* storage blocked */ }
   db.standards = [...own, ...db.baseStandards.filter((s) => !(prefs.hidden || []).includes(s.id))];
   db.hiddenPresets = db.presets.filter((p) => (prefs.hiddenPresets || []).includes(p.id));
-  db.allPresets = [...db.custom.sort((a, b) => b.updated - a.updated), ...db.presets.filter((p) => !(prefs.hiddenPresets || []).includes(p.id))];
+  // An adjusted built-in preset takes the original's place and id, so favourites and links keep working.
+  const adjusted = new Map(db.custom.filter((p) => p.base).map((p) => [p.base, p]));
+  db.allPresets = [...db.custom.filter((p) => !p.base).sort((a, b) => b.updated - a.updated),
+    ...db.presets.filter((p) => !(prefs.hiddenPresets || []).includes(p.id)).map((p) => (adjusted.has(p.id) ? { ...adjusted.get(p.id), id: p.id } : p))];
   document.documentElement.lang = prefs.lang === 'en' ? 'en' : 'pt';
   document.body.dataset.route = name || 'home';
   renderSide(name);
