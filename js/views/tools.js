@@ -120,6 +120,7 @@ function cloudCard() {
       <form id="cloud">
         ${[['endpoint', 'Endpoint', 's3.eu-central-003.backblazeb2.com', 'text'], ['bucket', 'Bucket', '', 'text'], ['keyId', 'keyID', '', 'text'], ['appKey', 'applicationKey', '', 'password']]
           .map(([name, label, hint, type]) => `<label class="field">${label} <input type="${type}" name="${name}" required maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${hint}"></label>`).join('')}
+        <button type="button" class="btn secondary" id="showkey" aria-pressed="false">${t('Mostrar a chave', 'Show the key')}</button>
         <button class="btn">${t('Ligar', 'Connect')}</button>
       </form>`;
   return `<section class="card"><h2>${t('Backup automático (Backblaze)', 'Automatic backup (Backblaze)')}</h2>${body}<p id="cloudmsg" class="warn" aria-live="polite" hidden></p></section>`;
@@ -128,6 +129,14 @@ function cloudCard() {
 function bindCloud(el, rerender) {
   const say = (text) => { const m = $('#cloudmsg', el); m.hidden = !text; m.textContent = text; };
   const failed = () => say(t('Não foi possível ligar. Confirme os quatro campos, a regra CORS do bucket e a internet.', 'Could not connect. Check the four fields, the bucket CORS rule and your connection.'));
+  // Lets the user check what was typed: only on this screen, only while they press the button.
+  $('#showkey', el)?.addEventListener('click', (ev) => {
+    const field = $('#cloud', el).elements.appKey;
+    const show = field.type === 'password';
+    field.type = show ? 'text' : 'password';
+    ev.currentTarget.setAttribute('aria-pressed', String(show));
+    ev.currentTarget.textContent = show ? t('Esconder a chave', 'Hide the key') : t('Mostrar a chave', 'Show the key');
+  });
   $('#cloud', el)?.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const f = ev.target.elements;
