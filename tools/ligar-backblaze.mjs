@@ -1,5 +1,5 @@
 // One-time set-up of the automatic backup: run on your own computer with `node tools/ligar-backblaze.mjs`.
-// It lets the site upload to your bucket and creates a key limited to that bucket. Nothing is saved to disk.
+// It lets the site upload to your bucket (the web console only allows downloads). Nothing is saved to disk.
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 
@@ -26,8 +26,7 @@ export async function setup(masterId, masterKey, bucketName, request = fetch) {
     bucketId: bucket.bucketId,
     corsRules: [{ corsRuleName: 'soldapro', allowedOrigins: [SITE], allowedOperations: ['s3_get', 's3_put', 's3_head'], allowedHeaders: ['*'], maxAgeSeconds: 3600 }],
   });
-  const key = await call('b2_create_key', { keyName: 'soldapro', bucketId: bucket.bucketId, capabilities: ['listBuckets', 'listFiles', 'readFiles', 'writeFiles'] });
-  return { endpoint: new URL(s3ApiUrl).host, bucket: bucketName, keyId: key.applicationKeyId, appKey: key.applicationKey };
+  return { endpoint: new URL(s3ApiUrl).host };
 }
 
 async function main() {
@@ -50,13 +49,9 @@ async function main() {
     const id = await ask('2. keyID da chave principal: ');
     const master = await ask('3. applicationKey da chave principal (não aparece ao escrever; cole e Enter): ', true);
     console.log('\nA configurar…');
-    const out = await setup(id, master, bucket);
-    console.log('\nPronto. No celular, em Minhas Notas > Backup automático, escreva:\n');
-    console.log(`  Endpoint:        ${out.endpoint}`);
-    console.log(`  Bucket:          ${out.bucket}`);
-    console.log(`  keyID:           ${out.keyId}`);
-    console.log(`  applicationKey:  ${out.appKey}`);
-    console.log('\nGuarde a applicationKey: não volta a aparecer. Não a envie no chat.\n');
+    await setup(id, master, bucket);
+    console.log('\nPronto: o site já pode enviar para o bucket. Pode demorar alguns minutos a valer.');
+    console.log('No celular, toque em "Ligar" com a chave que criou para o bucket.\n');
   } catch (err) {
     console.log(`\nNão deu: ${err.message}\n`);
     process.exitCode = 1;

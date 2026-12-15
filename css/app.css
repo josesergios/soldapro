@@ -343,3 +343,6 @@ html { scrollbar-color: var(--line) var(--bg); }
   #list, #results, [data-route="defects"] #main > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .swatch { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--muted); vertical-align: -2px; margin-right: 4px; }
+.done { border-left: 5px solid var(--ok, #2fbf71); padding: 8px 12px; background: var(--sunk); border-radius: 8px; font-weight: 700; }
+.ok-line { font-weight: 700; }
+#pin-card summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; }

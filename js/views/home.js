@@ -5,6 +5,7 @@ import { jointSvg } from '../svg.js';
 import { icon } from '../icons.js';
 import * as store from '../store.js';
 import { modules, GROUPS } from '../modules.js';
+import { cloudStatus } from './tools.js';
 
 const TYPE = {
   preset: ['Preset', 'Preset'], consumable: ['Consumível', 'Consumable'], position: ['Posição', 'Position'],
@@ -12,10 +13,10 @@ const TYPE = {
 };
 
 const tile = ([href, name, title, sub]) => `<a class="tile" href="${href}"><span class="icon">${icon(name)}</span><strong>${title}</strong><small>${sub}</small></a>`;
-/** Screens in their groups. Home leaves out the ones kept under "More". */
-const ONLY_IN_MORE = ['#/cost', '#/jobs'];
-const grid = (skip = []) => Object.entries(GROUPS())
-  .map(([key, label]) => `<h2 class="group">${label}</h2><div class="grid">${modules().filter((m) => m[4] === key && !skip.includes(m[0])).map(tile).join('')}</div>`).join('');
+/** Screens in their groups. Home shows the everyday groups; the rest are in "More" (or pinned). */
+const HOME_GROUPS = ['work', 'ref'];
+const grid = (groups = Object.keys(GROUPS())) => Object.entries(GROUPS()).filter(([key]) => groups.includes(key))
+  .map(([key, label]) => `<h2 class="group">${label}</h2><div class="grid">${modules().filter((m) => m[4] === key).map(tile).join('')}</div>`).join('');
 
 /** Pinned screens, above everything else. */
 function shortcuts() {
@@ -28,7 +29,7 @@ const WEEK = 7 * 24 * 60 * 60 * 1000;
 /** Everything lives only on this device: after a week without an export, ask for one. */
 async function backupReminder(box, db) {
   if (prefs.cloud) {
-    if (prefs.cloudError) box.innerHTML = `<section class="card"><p class="warn">⚠️ ${t('O backup automático falhou.', 'The automatic backup failed.')}</p><a class="btn" href="#/notes">${t('Ver o backup', 'See the backup')}</a></section>`;
+    if (prefs.cloudError) box.innerHTML = `<section class="card"><p class="warn">⚠️ ${t('O backup automático falhou.', 'The automatic backup failed.')}</p><a class="btn" href="#/backup">${t('Ver o backup', 'See the backup')}</a></section>`;
     return;
   }
   let has = db.custom.length || Object.keys(db.limits || {}).length;
@@ -40,7 +41,7 @@ async function backupReminder(box, db) {
   if (Date.now() - prefs.backupAt < WEEK) return;
   box.innerHTML = `<section class="card"><h2>${t('Guarde uma cópia', 'Save a copy')}</h2>
     <p>${t('Há mais de uma semana sem backup. As suas anotações ficam só neste aparelho.', 'No backup for over a week. Your notes are only on this device.')}</p>
-    <div class="row"><a class="btn" href="#/notes">${t('Fazer backup', 'Back up')}</a>
+    <div class="row"><a class="btn" href="#/backup">${t('Fazer backup', 'Back up')}</a>
     <button type="button" class="btn secondary" id="later">${t('Lembrar depois', 'Remind me later')}</button></div></section>`;
   box.querySelector('#later').addEventListener('click', () => {
     setPref('backupAt', Date.now());
@@ -72,7 +73,8 @@ export function home(el, db) {
     <input type="search" id="q" class="search" autocomplete="off" value="${esc(query)}"
       placeholder="${t('Buscar: 136, PF, E7018, 9606, rebarbar…', 'Search: 136, PF, E7018, 9606, grind…')}" aria-label="${t('Busca universal', 'Universal search')}">
     <div id="results" aria-live="polite"></div>
-    <div id="menu"><div id="backup"></div>${shortcuts()}${favourites(db)}${grid(ONLY_IN_MORE)}
+    <div id="menu"><div id="backup"></div>${shortcuts()}${favourites(db)}${grid(HOME_GROUPS)}
+      <a class="btn secondary" href="#/more">${t('Mais: cálculos, treino, notas, obras, custo', 'More: calculations, training, notes, jobs, cost')}</a>
       <p class="rule"><strong>${t('Regra de ouro', 'Golden rule')}:</strong> ${t('Tem escória (111, 136)? PUXA. Não tem (135, 138, 141)? EMPURRA — salvo se a WPS mandar.', 'Slag (111, 136)? DRAG. No slag (135, 138, 141)? PUSH — unless the WPS says otherwise.')}</p>
     </div>`;
   const input = $('#q', el);
@@ -95,14 +97,17 @@ export function home(el, db) {
   backupReminder($('#backup', el), db);
 }
 
+let pinsOpen = false;
 export function more(el, db, args, rerender) {
   const pins = prefs.pins || [];
-  el.innerHTML = `${grid()}
-    <section class="card" id="pin-card">
-      <h2>★ ${t('Fixar no início', 'Pin to home')}</h2>
+  el.innerHTML = `<a class="result" href="#/backup">${icon('notes')}<span><strong>${t('Backup e dados', 'Backup and data')}</strong><small>${esc(cloudStatus())}</small></span></a>
+    ${grid(Object.keys(GROUPS()).filter((g) => !HOME_GROUPS.includes(g)))}
+    <h2 class="group">${t('Definições', 'Settings')}</h2>
+    <details class="card" id="pin-card" ${pinsOpen ? 'open' : ''}>
+      <summary><strong>★ ${t('Fixar no início', 'Pin to home')}</strong> <small class="muted">(${pins.length})</small></summary>
       <p class="muted">${t('Os ecrãs marcados aparecem no topo do início.', 'Marked screens show at the top of home.')}</p>
       <div class="chips">${modules().map(([href, name, title]) => `<button type="button" class="chip" data-pin="${href}" aria-pressed="${pins.includes(href)}">${icon(name)} ${title}</button>`).join('')}</div>
-    </section>
+    </details>
     <section class="card" id="lang-card">
       <h2>${t('Idioma', 'Language')}</h2>
       ${chips('lang', [['pt', 'Português'], ['en', 'English']], prefs.lang)}
@@ -116,6 +121,7 @@ export function more(el, db, args, rerender) {
     if (!b) return;
     const href = b.dataset.pin;
     setPref('pins', pins.includes(href) ? pins.filter((x) => x !== href) : [...pins, href]);
+    pinsOpen = true;
     rerender();
   });
   onChips($('#lang-card', el), (name, v) => {

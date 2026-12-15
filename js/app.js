@@ -10,7 +10,7 @@ import { presets } from './views/presets.js';
 import { decoderView } from './views/decoder.js';
 import { positions } from './views/positions.js';
 import { criteria, defects } from './views/quality.js';
-import { heat, glossary, notes, stopTicker } from './views/tools.js';
+import { heat, glossary, notes, backup, stopTicker } from './views/tools.js';
 import { library, grind, relatedNorms } from './views/library.js';
 import { reader, readerAttached } from './views/reader.js';
 import { qual, preheatView } from './views/extra.js';
@@ -57,6 +57,7 @@ const ROUTES = {
   heat: [heat, ['Aporte Térmico', 'Heat Input']],
   glossary: [glossary, ['Glossário', 'Glossary']],
   notes: [notes, ['Minhas Notas', 'My Notes']],
+  backup: [backup, ['Backup e Dados', 'Backup and Data']],
   more: [more, ['Mais', 'More']],
   current: [current, ['Corrente e Estufa', 'Current and Oven']],
   shade: [shade, ['Tonalidade da Máscara', 'Lens Shade']],
@@ -121,7 +122,9 @@ function renderSide(name) {
   const items = modules();
   $('#side').innerHTML = `<a class="side-home" href="#/" ${name === '' ? 'aria-current="page"' : ''}>${icon('home')}<strong>SoldaPro</strong></a>` +
     Object.entries(groups).map(([key, label]) => `<h2>${label}</h2>${items.filter((m) => m[4] === key)
-      .map(([href, ico, title]) => `<a href="${href}" ${href === tileOf(name) ? 'aria-current="page"' : ''}>${icon(ico)}<span>${title}</span></a>`).join('')}`).join('');
+      .map(([href, ico, title]) => `<a href="${href}" ${href === tileOf(name) ? 'aria-current="page"' : ''}>${icon(ico)}<span>${title}</span></a>`).join('')}`).join('') +
+    `<h2>${t('Definições', 'Settings')}</h2>${[['#/backup', 'notes', t('Backup e dados', 'Backup and data')], ['#/more', 'more', t('Tema, idioma, fixar', 'Theme, language, pins')]]
+      .map(([href, ico, title]) => `<a href="${href}" ${href === `#/${name}` ? 'aria-current="page"' : ''}>${icon(ico)}<span>${title}</span></a>`).join('')}`;
 }
 
 async function render({ keepScroll = false } = {}) {

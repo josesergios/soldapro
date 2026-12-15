@@ -24,7 +24,7 @@ export const modules = () => [
   ['#/quiz', 'quiz', t('Treino ISO ↔ AWS', 'ISO ↔ AWS training'), t('Memorizar as posições', 'Learn the positions'), 'tools'],
   ['#/cost', 'cost', t('Custo de Soldagem', 'Welding Cost'), t('Custo, tempo, arame e gás', 'Cost, time, wire and gas'), 'job'],
   ['#/jobs', 'jobs', t('Obras e Registos', 'Jobs & Logs'), t('Horas, metros, inspeção, CSV', 'Hours, metres, inspection, CSV'), 'job'],
-  ['#/notes', 'notes', t('Minhas Notas', 'My Notes'), t('Fotos, qualificações, backup', 'Photos, qualifications, backup'), 'job'],
+  ['#/notes', 'notes', t('Minhas Notas', 'My Notes'), t('Notas, fotos, qualificações', 'Notes, photos, qualifications'), 'job'],
 ];
 
 /** Screens shown together under one tile, as tabs. The first route is the tile's. */

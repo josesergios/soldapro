@@ -106,16 +106,34 @@ export async function compress(file) {
   return canvas.toDataURL('image/jpeg', 0.75);
 }
 
-/** Automatic backup to the user's own Backblaze bucket. */
+// ---- Backup and data: manual file and the automatic copy to the user's own Backblaze -------------
+let notice = null; // [text, ok] shown once after the screen redraws
+
+/** The upload error in words a welder can act on. */
+const reason = (err) => /40[13]/.test(err) ? t('a chave não tem permissão (confira a chave)', 'the key has no permission (check the key)')
+  : /fetch|network|load/i.test(err) ? t('sem ligação ao Backblaze (internet ou regra CORS)', 'cannot reach Backblaze (internet or CORS rule)')
+  : err;
+
+const when = (ms) => new Date(ms).toLocaleString(prefs.lang === 'en' ? 'en-GB' : 'pt-PT', { dateStyle: 'short', timeStyle: 'short' });
+
+/** One line about the automatic backup, for this screen and for "More". */
+export function cloudStatus() {
+  if (!prefs.cloud) return t('Backup automático desligado', 'Automatic backup off');
+  if (prefs.cloudError) return `⚠️ ${t('O último envio falhou', 'The last upload failed')}`;
+  return prefs.cloudAt ? `✔ ${t('Último envio', 'Last upload')}: ${when(prefs.cloudAt)}` : t('Ligado, ainda sem envio', 'Connected, nothing sent yet');
+}
+
 function cloudCard() {
   const cfg = prefs.cloud;
-  const when = prefs.cloudAt ? new Date(prefs.cloudAt).toLocaleString(prefs.lang === 'en' ? 'en-GB' : 'pt-PT') : t('ainda não', 'not yet');
+  const [text, ok] = notice || [];
+  notice = null;
   const body = cfg
-    ? `<p>${t('Ligado ao bucket', 'Connected to bucket')} <b>${esc(cfg.bucket)}</b>. ${t('Último envio', 'Last upload')}: <b>${esc(when)}</b>.</p>
-      ${prefs.cloudError ? `<p class="warn">⚠️ ${t('O último envio falhou', 'The last upload failed')} (${esc(prefs.cloudError)}).</p>` : ''}
+    ? `<p>${t('Bucket', 'Bucket')}: <b>${esc(cfg.bucket)}</b></p>
+      ${text ? '' : `<p class="${prefs.cloudError ? 'warn' : 'ok-line'}">${esc(cloudStatus())}${prefs.cloudError ? `: ${esc(reason(prefs.cloudError))}` : ''}</p>`}
+      <p class="muted">${t('Envia sozinho depois de cada alteração, quando há internet.', 'Uploads by itself after each change, when online.')}</p>
       <button type="button" class="btn" id="send">${t('Enviar agora', 'Upload now')}</button>
-      <button type="button" class="btn secondary" id="restore">${t('Restaurar do Backblaze', 'Restore from Backblaze')}</button>
-      <button type="button" class="btn secondary" id="off">${t('Desligar', 'Disconnect')}</button>`
+      <div class="row"><button type="button" class="btn secondary" id="restore">${t('Restaurar', 'Restore')}</button>
+      <button type="button" class="btn secondary" id="off">${t('Desligar', 'Disconnect')}</button></div>`
     : `<p class="muted">${t('Envia uma cópia para o seu Backblaze depois de cada alteração, quando há internet. As chaves ficam só neste aparelho.', 'Sends a copy to your Backblaze after each change, when online. The keys stay on this device.')}</p>
       <form id="cloud">
         ${[['endpoint', 'Endpoint', 's3.eu-central-003.backblazeb2.com', 'text'], ['bucket', 'Bucket', '', 'text'], ['keyId', 'keyID', '', 'text'], ['appKey', 'applicationKey', '', 'password']]
@@ -123,11 +141,13 @@ function cloudCard() {
         <button type="button" class="btn secondary" id="showkey" aria-pressed="false">${t('Mostrar a chave', 'Show the key')}</button>
         <button class="btn">${t('Ligar', 'Connect')}</button>
       </form>`;
-  return `<section class="card"><h2>${t('Backup automático (Backblaze)', 'Automatic backup (Backblaze)')}</h2>${body}<p id="cloudmsg" class="warn" aria-live="polite" hidden></p></section>`;
+  return `<section class="card"><h2>${t('Backup automático (Backblaze)', 'Automatic backup (Backblaze)')}</h2>
+    <p id="cloudmsg" class="${ok ? 'done' : 'warn'}" role="status" ${text ? '' : 'hidden'}>${esc(text || '')}</p>${body}</section>`;
 }
 
 function bindCloud(el, rerender) {
-  const say = (text) => { const m = $('#cloudmsg', el); m.hidden = !text; m.textContent = text; };
+  const say = (text, ok = false) => { const m = $('#cloudmsg', el); m.hidden = !text; m.className = ok ? 'done' : 'warn'; m.textContent = text; };
+  const after = (text, ok) => { notice = [text, ok]; rerender(); };
   const failed = () => say(t('Não foi possível ligar. Confirme os quatro campos, a regra CORS do bucket e a internet.', 'Could not connect. Check the four fields, the bucket CORS rule and your connection.'));
   // Lets the user check what was typed: only on this screen, only while they press the button.
   $('#showkey', el)?.addEventListener('click', (ev) => {
@@ -142,30 +162,66 @@ function bindCloud(el, rerender) {
     const f = ev.target.elements;
     const cfg = cloud.parseConfig({ endpoint: f.endpoint.value, bucket: f.bucket.value, keyId: f.keyId.value, appKey: f.appKey.value });
     if (!cfg) return say(t('Confirme o endpoint (s3.…backblazeb2.com) e o nome do bucket.', 'Check the endpoint (s3.…backblazeb2.com) and the bucket name.'));
-    say(t('A ligar…', 'Connecting…'));
+    say(t('A ligar…', 'Connecting…'), true);
     try {
       await cloud.connect(cfg);
-      rerender();
+      after(prefs.cloudError ? t('Ligado, mas o primeiro envio falhou.', 'Connected, but the first upload failed.') : t('Ligado. Primeira cópia enviada.', 'Connected. First copy uploaded.'), !prefs.cloudError);
     } catch { failed(); }
   });
-  $('#send', el)?.addEventListener('click', async () => {
+  $('#send', el)?.addEventListener('click', async (ev) => {
+    if (!navigator.onLine) return say(t('Sem internet. A cópia segue sozinha quando a ligação voltar.', 'Offline. The copy goes by itself when you are back online.'));
+    ev.currentTarget.disabled = true;
+    say(t('A enviar…', 'Uploading…'), true);
     cloud.changed();
     await cloud.flush();
-    rerender();
+    after(prefs.cloudError ? `${t('Não foi enviado', 'Not uploaded')}: ${reason(prefs.cloudError)}.` : `${t('Enviado com sucesso às', 'Uploaded at')} ${new Date(prefs.cloudAt).toLocaleTimeString(prefs.lang === 'en' ? 'en-GB' : 'pt-PT', { timeStyle: 'short' })}.`, !prefs.cloudError);
   });
   $('#restore', el)?.addEventListener('click', async () => {
-    say(t('A restaurar…', 'Restoring…'));
+    if (!confirm(t('Trazer o backup do Backblaze? O que é mais recente neste aparelho fica como está.', 'Bring in the Backblaze backup? Anything newer on this device is kept.'))) return;
+    say(t('A restaurar…', 'Restoring…'), true);
     try {
       const saved = await cloud.download(prefs.cloud);
       if (!saved) return say(t('Ainda não há backup no bucket.', 'There is no backup in the bucket yet.'));
-      await store.importJson(saved, { keepNewer: true });
-      rerender();
+      const count = await store.importJson(saved, { keepNewer: true });
+      after(t(`Restaurado: ${count} itens atualizados.`, `Restored: ${count} items updated.`), true);
     } catch { failed(); }
   });
   $('#off', el)?.addEventListener('click', () => {
     if (!confirm(t('Desligar o backup automático e esquecer as chaves neste aparelho?', 'Disconnect and forget the keys on this device?'))) return;
     cloud.disconnect();
-    rerender();
+    after(t('Backup automático desligado.', 'Automatic backup off.'), true);
+  });
+}
+
+export function backup(el, db, args, rerender) {
+  el.innerHTML = `
+    ${cloudCard()}
+    <section class="card">
+      <h2>${t('Cópia num ficheiro', 'Copy to a file')}</h2>
+      <p class="muted">${t('Inclui notas, qualificações, presets, normas próprias, obras, registos e limites (não inclui os PDF anexados).', 'Includes notes, qualifications, presets, own standards, jobs, logs and limits (attached PDFs are not included).')}</p>
+      <button type="button" class="btn" id="export">${t('Exportar JSON', 'Export JSON')}</button>
+      <label class="field">${t('Importar JSON', 'Import JSON')} <input type="file" id="import" accept="application/json,.json"></label>
+      <p id="msg" role="status"></p>
+    </section>`;
+  bindCloud(el, rerender);
+  $('#export', el).addEventListener('click', async () => {
+    const url = URL.createObjectURL(new Blob([await store.exportJson()], { type: 'application/json' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `soldapro-backup-${new Date().toISOString().slice(0, 10)}.json` });
+    a.click();
+    setPref('backupAt', Date.now());
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $('#msg', el).textContent = t('Ficheiro criado. Guarde-o fora do telemóvel.', 'File created. Keep it off the phone.');
+  });
+  $('#import', el).addEventListener('change', async (ev) => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    try {
+      const count = await store.importJson(await file.text());
+      notice = [t(`Importado: ${count} itens.`, `Imported: ${count} items.`), true];
+      rerender();
+    } catch {
+      $('#msg', el).textContent = t('Ficheiro de backup inválido.', 'Invalid backup file.');
+    }
   });
 }
 
@@ -205,15 +261,7 @@ export async function notes(el, db, [editId], rerender) {
         <button type="button" class="icon-btn" data-qdel="${esc(q.id)}" aria-label="${t('Apagar', 'Delete')} ${esc(q.label)}">✕</button></div>`).join('')}
       <form class="row" id="qual"><input type="text" name="label" required maxlength="200" placeholder="ISO 9606-1 135 BW PF" aria-label="${t('Nova qualificação', 'New qualification')}"><button class="btn">+</button></form>
     </section>
-    <section class="card">
-      <h2>Backup</h2>
-      <p class="muted">${t('Inclui notas, qualificações, presets, normas próprias, obras e registos (não inclui os PDF anexados).', 'Includes notes, qualifications, presets, own standards, jobs and logs (attached PDFs are not included).')}</p>
-      <button type="button" class="btn" id="export">${t('Exportar JSON', 'Export JSON')}</button>
-      <label class="field">${t('Importar JSON', 'Import JSON')} <input type="file" id="import" accept="application/json,.json"></label>
-      <p id="msg" aria-live="polite"></p>
-    </section>
-    ${cloudCard()}`;
-  bindCloud(el, rerender);
+    <a class="btn secondary" href="#/backup">${t('Backup e dados', 'Backup and data')}</a>`;
 
   $('#note', el).addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -252,21 +300,4 @@ export async function notes(el, db, [editId], rerender) {
       rerender();
     }),
   );
-  $('#export', el).addEventListener('click', async () => {
-    const url = URL.createObjectURL(new Blob([await store.exportJson()], { type: 'application/json' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: `soldapro-backup-${new Date().toISOString().slice(0, 10)}.json` });
-    a.click();
-    setPref('backupAt', Date.now());
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
-  $('#import', el).addEventListener('change', async (ev) => {
-    const file = ev.target.files[0];
-    if (!file) return;
-    try {
-      await store.importJson(await file.text());
-      rerender();
-    } catch {
-      $('#msg', el).textContent = t('Ficheiro de backup inválido.', 'Invalid backup file.');
-    }
-  });
 }

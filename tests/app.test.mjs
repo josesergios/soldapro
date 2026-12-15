@@ -301,7 +301,7 @@ test('backup requests are signed like the official AWS example, and bad settings
   assert.equal(parseConfig({ endpoint: 'evil.example.com', bucket: 'meu-bucket', keyId: 'a', appKey: 'b' }), null);
 });
 
-test('the Backblaze set-up limits the new key to one private bucket and the site to its origin', async () => {
+test('the Backblaze set-up allows uploads only from the site, only on a private bucket', async () => {
   const { setup } = await import('../tools/ligar-backblaze.mjs');
   const sent = {};
   const fake = (type) => async (url, options = {}) => {
@@ -311,13 +311,12 @@ test('the Backblaze set-up limits the new key to one private bucket and the site
       b2_authorize_account: { accountId: 'acc', authorizationToken: 'tok', apiInfo: { storageApi: { apiUrl: 'https://api.test', s3ApiUrl: 'https://s3.eu-central-003.backblazeb2.com' } } },
       b2_list_buckets: { buckets: [{ bucketId: 'b1', bucketType: type }] },
       b2_update_bucket: {},
-      b2_create_key: { applicationKeyId: 'new-id', applicationKey: 'new-key' },
     }[name];
     return { ok: true, json: async () => data };
   };
   const out = await setup('m', 'k', 'meu-bucket', fake('allPrivate'));
-  assert.deepEqual(out, { endpoint: 's3.eu-central-003.backblazeb2.com', bucket: 'meu-bucket', keyId: 'new-id', appKey: 'new-key' });
-  assert.equal(sent.b2_create_key.bucketId, 'b1');
+  assert.deepEqual(out, { endpoint: 's3.eu-central-003.backblazeb2.com' });
+  assert.ok(sent.b2_update_bucket.corsRules[0].allowedOperations.includes('s3_put'));
   assert.deepEqual(sent.b2_update_bucket.corsRules[0].allowedOrigins, ['https://josesergios.github.io']);
   await assert.rejects(setup('m', 'k', 'meu-bucket', fake('allPublic')), /privado/);
 });
