@@ -43,25 +43,51 @@ function result(db) {
   const rows = [];
   const warns = [];
   const steelRules = material === 'steel' || ['141', '131'].includes(process);
+  const overhead = position === 'PE' || position === 'PD';
 
   if (process === '111' || process === '141') {
-    const amps = ampsRule(th);
-    rows.push([t('Corrente (regra 20 A/mm)', 'Current (20 A/mm rule)'), `≈ ${amps} A`, 'no']);
+    const baseAmps = ampsRule(th);
+    const amps = overhead ? Math.round(baseAmps * 0.88) : baseAmps;
+    rows.push([
+      overhead ? t('Corrente sobre-cabeça (−12%)', 'Overhead current (−12%)') : t('Corrente (regra 20 A/mm)', 'Current (20 A/mm rule)'),
+      `≈ ${amps} A`,
+      'no',
+    ]);
     if (th > 6) warns.push(t('Acima de ~6 mm a regra dos 20 A/mm deixa de servir: vários passes, corrente pelo diâmetro.', 'Above ~6 mm the 20 A/mm rule stops working: several passes, current by diameter.'));
     const range = process === '111' ? ELECTRODE_RANGE[diameter] : null;
     if (range) {
       rows.push([t(`Faixa Ø ${diameter}`, `Range Ø ${diameter}`), `${range[0]} – ${range[1]} A`, ['2.5', '3.2', '4.0'].includes(String(diameter)) ? 'ok' : 'no']);
       if (th <= 6 && (amps < range[0] || amps > range[1])) warns.push(t('A regra fica fora da faixa deste diâmetro: mude o diâmetro (Ajuste fino) e siga a caixa do elétrodo.', 'The rule is outside this diameter range: change diameter (Fine tuning) and follow the box.'));
     }
+    if (overhead && process === '111' && Number(diameter) > 3.2) {
+      warns.push(t('Em sobre-cabeça (PD/PE), prefira elétrodo Ø 2,5 ou 3,2 mm para controlar a poça.', 'Overhead (PD/PE): prefer Ø 2.5 or 3.2 mm electrodes to control the puddle.'));
+    }
   }
   if (process === '111') rows.push([t('Polaridade', 'Polarity'), t('CC+ (massa −, porta-elétrodo +)', 'DC+ (ground −, holder +)'), 'ok']);
   if (process === '141') rows.push([t('Polaridade', 'Polarity'), material === 'alu' ? t('CA (corrente alternada)', 'AC') : 'CC− / DCEN', 'pub']);
-  if (process === '135') rows.push([t('Arame / tensão', 'Wire / voltage'), th <= 4 ? '4.0 m/min · 19.0 V' : '6.0 m/min · 20.0 V', 'no']);
+  if (process === '135') {
+    rows.push([
+      t('Arame / tensão', 'Wire / voltage'),
+      overhead ? t('4.0 m/min · 18.0 V (curto-circuito)', '4.0 m/min · 18.0 V (short-circuit)') : th <= 4 ? '4.0 m/min · 19.0 V' : '6.0 m/min · 20.0 V',
+      'no',
+    ]);
+  }
   if (process === '136') {
-    rows.push([t('Arame / tensão', 'Wire / voltage'), '8.0 m/min · 25~26 V', 'no']);
+    rows.push([t('Arame / tensão', 'Wire / voltage'), overhead ? '7.0~8.0 m/min · 23~25 V' : '8.0 m/min · 25~26 V', 'no']);
     if (th <= 3) warns.push(t('Chapa fina: o tubular pode furar. Considere 135.', 'Thin sheet: flux cored may burn through. Consider 135.'));
   }
-  if (process === '138') rows.push([t('Arame / tensão', 'Wire / voltage'), t('Raiz 7 m/min · 23~24 V · vista 6 m/min · 22~22.5 V', 'Root 7 m/min · 23~24 V · face 6 m/min · 22~22.5 V'), 'no']);
+  if (process === '138') {
+    rows.push([
+      t('Arame / tensão', 'Wire / voltage'),
+      overhead
+        ? t('Curto-circuito / pulsado: 3.5~4.5 m/min · 17.5~19 V', 'Short-circuit / pulsed: 3.5~4.5 m/min · 17.5~19 V')
+        : t('Raiz 7 m/min · 23~24 V · vista 6 m/min · 22~22.5 V', 'Root 7 m/min · 23~24 V · face 6 m/min · 22~22.5 V'),
+      'no',
+    ]);
+  }
+  if (overhead) {
+    warns.push(t('Posição sobre-cabeça (PD/PE): arco curto, poça pequena e ~10–15% menos energia que em PA.', 'Overhead position (PD/PE): tight arc, small puddle and ~10–15% less heat than PA.'));
+  }
   if (process === '131') warns.push(t('Sem preset de oficina para MIG alumínio: siga a ficha do arame ou o modo sinérgico.', 'No shop preset for MIG aluminium: follow the wire datasheet or synergic mode.'));
   if (process !== '111') rows.push([t('Gás', 'Gas'), `${GASES()[S.gas]}${process === '141' ? ' · 8 L/min' : ' · 10–12 L/min'}`, 'no']);
   if (!steelRules) warns.push(t('Regras e presets de oficina são de aço carbono: neste material use só como ponto de partida.', 'Shop rules and presets are for carbon steel: here use them only as a starting point.'));

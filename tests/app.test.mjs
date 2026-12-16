@@ -320,3 +320,11 @@ test('the Backblaze set-up allows uploads only from the site, only on a private 
   assert.deepEqual(sent.b2_update_bucket.corsRules[0].allowedOrigins, ['https://josesergios.github.io']);
   await assert.rejects(setup('m', 'k', 'meu-bucket', fake('allPublic')), /privado/);
 });
+
+test('every main process has a PE (4G) overhead preset with parameters', () => {
+  const presets = json('presets_campo').presets;
+  for (const proc of ['111', '135', '136', '138', '141']) {
+    const found = presets.find((p) => p.process.includes(proc) && p.position === 'PE' && p.joint === 'BW');
+    assert.ok(found && found.passes.length > 0, `missing PE preset for ${proc}`);
+  }
+});
