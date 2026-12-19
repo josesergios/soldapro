@@ -1,5 +1,7 @@
 import { t, prefs, setPref, applyTheme, $ } from './core.js';
 import * as cloud from './cloud.js';
+import * as access from './access.js';
+import { lockScreen, manageAccess } from './views/access.js';
 import { icon } from './icons.js';
 import { modules, GROUPS, tabsFor, tileOf } from './modules.js';
 import { processSheet, current, shade, symbols, convert, checklist, quiz, about } from './views/learn.js';
@@ -58,6 +60,7 @@ const ROUTES = {
   glossary: [glossary, ['Glossário', 'Glossary']],
   notes: [notes, ['Minhas Notas', 'My Notes']],
   backup: [backup, ['Backup e Dados', 'Backup and Data']],
+  access: [manageAccess, ['Gerir Acessos', 'Manage Access']],
   more: [more, ['Mais', 'More']],
   current: [current, ['Corrente e Estufa', 'Current and Oven']],
   shade: [shade, ['Tonalidade da Máscara', 'Lens Shade']],
@@ -123,7 +126,7 @@ function renderSide(name) {
   $('#side').innerHTML = `<a class="side-home" href="#/" ${name === '' ? 'aria-current="page"' : ''}>${icon('home')}<strong>SoldaPro</strong></a>` +
     Object.entries(groups).map(([key, label]) => `<h2>${label}</h2>${items.filter((m) => m[4] === key)
       .map(([href, ico, title]) => `<a href="${href}" ${href === tileOf(name) ? 'aria-current="page"' : ''}>${icon(ico)}<span>${title}</span></a>`).join('')}`).join('') +
-    `<h2>${t('Definições', 'Settings')}</h2>${[['#/backup', 'notes', t('Backup e dados', 'Backup and data')], ['#/more', 'more', t('Tema, idioma, fixar', 'Theme, language, pins')]]
+    `<h2>${t('Definições', 'Settings')}</h2>${[['#/backup', 'notes', t('Backup e dados', 'Backup and data')], ...(access.isOwner() ? [['#/access', 'check', t('Gerir acessos', 'Manage access')]] : []), ['#/more', 'more', t('Tema, idioma, fixar', 'Theme, language, pins')]]
       .map(([href, ico, title]) => `<a href="${href}" ${href === `#/${name}` ? 'aria-current="page"' : ''}>${icon(ico)}<span>${title}</span></a>`).join('')}`;
 }
 
@@ -164,21 +167,56 @@ async function render({ keepScroll = false } = {}) {
   window.scrollTo(0, keepScroll ? y : 0);
 }
 
+let locked = false;
+
+function showLock(decision) {
+  locked = true;
+  document.body.dataset.locked = '1';
+  document.documentElement.lang = prefs.lang === 'en' ? 'en' : 'pt';
+  $('#title').textContent = 'SoldaPro';
+  $('#theme').textContent = prefs.theme === 'light' ? '🌙' : '☀️';
+  const el = document.createElement('div');
+  $('#main').replaceChildren(el);
+  lockScreen(el, {
+    reason: decision.reason,
+    offlineDays: decision.offlineDays,
+    onUnlock: () => boot(),
+  });
+}
+
+async function recheckAccess() {
+  if (locked) return;
+  const decision = await access.checkAccess();
+  if (decision.status === 'locked') showLock(decision);
+}
+
+async function boot() {
+  const decision = await access.checkAccess();
+  if (decision.status === 'locked') return showLock(decision);
+  locked = false;
+  delete document.body.dataset.locked;
+  if (!db) db = await load();
+  await render();
+}
+
 $('#theme').addEventListener('click', () => {
   applyTheme(prefs.theme === 'light' ? 'dark' : 'light');
-  render({ keepScroll: true });
+  if (!locked) render({ keepScroll: true });
 });
-window.addEventListener('hashchange', () => render());
+window.addEventListener('hashchange', () => { if (!locked) render(); });
 
 // Automatic backup, when the user has set it up: after changes, when the network returns and on leaving.
 store.onChange(() => { if (prefs.cloud) cloud.changed(); });
-window.addEventListener('online', () => cloud.flush());
-document.addEventListener('visibilitychange', () => cloud.flush());
+window.addEventListener('online', () => { cloud.flush(); recheckAccess(); });
+document.addEventListener('visibilitychange', () => {
+  cloud.flush();
+  if (document.visibilityState === 'visible') recheckAccess();
+});
 cloud.flush();
 
 // "/" jumps to the search box on the current screen (like most sites on a computer).
 window.addEventListener('keydown', (ev) => {
-  if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest?.('input, textarea, select, dialog')) return;
+  if (locked || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest?.('input, textarea, select, dialog')) return;
   const box = $('#main input[type="search"]');
   if (!box) return;
   ev.preventDefault();
@@ -186,14 +224,9 @@ window.addEventListener('keydown', (ev) => {
   box.select();
 });
 
-load()
-  .then((data) => {
-    db = data;
-    return render();
-  })
-  .catch((err) => {
-    console.error(err);
-    $('#main').innerHTML = '<p class="warn">Não foi possível carregar os dados. / Could not load data.</p>';
-  });
+boot().catch((err) => {
+  console.error(err);
+  $('#main').innerHTML = '<p class="warn">Não foi possível carregar os dados. / Could not load data.</p>';
+});
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW', e));

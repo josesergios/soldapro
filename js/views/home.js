@@ -6,6 +6,7 @@ import { icon } from '../icons.js';
 import * as store from '../store.js';
 import { modules, GROUPS } from '../modules.js';
 import { cloudStatus } from './tools.js';
+import { isOwner } from '../access.js';
 
 const TYPE = {
   preset: ['Preset', 'Preset'], consumable: ['Consumível', 'Consumable'], position: ['Posição', 'Position'],
@@ -100,7 +101,11 @@ export function home(el, db) {
 let pinsOpen = false;
 export function more(el, db, args, rerender) {
   const pins = prefs.pins || [];
+  const accessCard = isOwner()
+    ? `<a class="result" href="#/access">${icon('check')}<span><strong>${t('Gerir acessos', 'Manage access')}</strong><small>${t('Criar links de convite e revogar colegas', 'Create invite links and revoke colleagues')}</small></span></a>`
+    : '';
   el.innerHTML = `<a class="result" href="#/backup">${icon('notes')}<span><strong>${t('Backup e dados', 'Backup and data')}</strong><small>${esc(cloudStatus())}</small></span></a>
+    ${accessCard}
     ${grid(Object.keys(GROUPS()).filter((g) => !HOME_GROUPS.includes(g)))}
     <h2 class="group">${t('Definições', 'Settings')}</h2>
     <details class="card" id="pin-card" ${pinsOpen ? 'open' : ''}>

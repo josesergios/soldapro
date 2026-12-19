@@ -328,3 +328,30 @@ test('every main process has a PE (4G) overhead preset with parameters', () => {
     assert.ok(found && found.passes.length > 0, `missing PE preset for ${proc}`);
   }
 });
+
+test('access control: owner never expires offline, guest expires after 30 days or on revocation', async () => {
+  const { hashCode, evaluateAccess, generateInviteCode, inviteUrl } = await import('../js/access.js');
+  const ownerHash = await hashCode('MEU-DONO-2026');
+  const guestHash = await hashCode('CARLOS-1234');
+  const policy = { version: 1, offlineDays: 30, ownerHash, guests: [{ id: 'g1', name: 'Carlos', hash: guestHash }] };
+  const DAY = 24 * 60 * 60 * 1000;
+  const t0 = Date.UTC(2026, 0, 1);
+
+  // Open when ownerHash is not configured yet
+  assert.equal(evaluateAccess({ session: null, policy: { ownerHash: '', guests: [] } }).status, 'open');
+  // Locked without session when ownerHash is set
+  assert.equal(evaluateAccess({ session: null, policy }).status, 'locked');
+  // Owner online and offline (even after 1 year)
+  assert.equal(evaluateAccess({ session: { role: 'owner', hash: ownerHash, verifiedAt: t0 }, policy, now: t0 }).role, 'owner');
+  assert.equal(evaluateAccess({ session: { role: 'owner', hash: ownerHash, verifiedAt: t0 }, policy: null, now: t0 + 365 * DAY }).status, 'ok');
+  // Guest online, offline within 30 days, and expired after 31 days
+  assert.equal(evaluateAccess({ session: { role: 'guest', hash: guestHash, verifiedAt: t0 }, policy, now: t0 }).status, 'ok');
+  assert.equal(evaluateAccess({ session: { role: 'guest', hash: guestHash, verifiedAt: t0 }, policy: null, now: t0 + 29 * DAY }).status, 'ok');
+  assert.equal(evaluateAccess({ session: { role: 'guest', hash: guestHash, verifiedAt: t0 }, policy: null, now: t0 + 31 * DAY }).reason, 'expired');
+  // Revoked guest online
+  assert.equal(evaluateAccess({ session: { role: 'guest', hash: guestHash, verifiedAt: t0 }, policy: { ...policy, guests: [] }, now: t0 + DAY }).reason, 'revoked');
+  // Invite code & URL format
+  const code = generateInviteCode('José Silva');
+  assert.match(code, /^JOSE-\d{4}$/);
+  assert.match(inviteUrl(code, 'https://josesergios.github.io/soldapro/'), /^https:\/\/josesergios\.github\.io\/soldapro\/\?convite=JOSE-\d{4}$/);
+});

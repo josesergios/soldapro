@@ -21,6 +21,9 @@ export const prefs = {
   cloudAt: read('cloudAt', 0),
   cloudError: read('cloudError', ''),
   pins: read('pins', []),
+  access: read('access', null),
+  accessDays: read('accessDays', 30),
+  ghToken: read('ghToken', ''),
 };
 export function setPref(key, value) {
   prefs[key] = value;

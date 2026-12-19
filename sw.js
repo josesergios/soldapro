@@ -1,10 +1,11 @@
 // Offline-first service worker. Bump VERSION whenever any file below changes.
-const VERSION = 'soldapro-v44';
+const VERSION = 'soldapro-v45';
 const FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
   './css/app.css',
+  './js/access.js',
   './js/app.js',
   './js/calc.js',
   './js/cloud.js',
@@ -19,6 +20,7 @@ const FILES = [
   './js/topics.js',
   './js/store.js',
   './js/svg.js',
+  './js/views/access.js',
   './js/views/calc.js',
   './js/views/decoder.js',
   './js/views/extra.js',
@@ -83,7 +85,9 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.pathname.endsWith('/access.json')) return; // always fetch live access list from network
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request)),
   );
