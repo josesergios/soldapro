@@ -2,5 +2,12 @@
   "version": 1,
   "offlineDays": 30,
   "ownerHash": "1912d55eb31896a3675638c625e1f1b917ed2797e07bbbf7b5178b9ccf1f9c27",
-  "guests": []
+  "guests": [
+    {
+      "id": "g-mxunnscr",
+      "name": "Teste",
+      "hash": "4e8895e552533bdc4fffb8a0c2195a4c0a26af5b232a1ca23c6734d467bf9078",
+      "createdAt": "2026-12-19"
+    }
+  ]
 }
