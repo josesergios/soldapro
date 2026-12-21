@@ -56,6 +56,7 @@ function result() {
 }
 
 export function cost(el, db, args, rerender) {
+  Object.assign(S, DEFAULTS, prefs.cost);
   const wire = ['135', '136', '138'].includes(S.process);
   const dias = WIRE_DIAMETERS[S.process] || [];
   if (dias.length && !dias.includes(S.diameter)) S.diameter = dias[Math.min(2, dias.length - 1)];

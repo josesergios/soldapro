@@ -9,13 +9,40 @@ const SITE_URL = 'https://josesergios.github.io/soldapro/';
 
 const enc = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+const fromHex = (s) => new Uint8Array((s.match(/.{2}/g) || []).map((b) => parseInt(b, 16)));
+const PBKDF2_ITERS = 200000;
 
 export const normalizeCode = (code) => String(code ?? '').trim().toUpperCase();
 
+async function sha256Legacy(clean) {
+  return hex(await crypto.subtle.digest('SHA-256', enc.encode(`soldapro:${clean}`)));
+}
+
+async function pbkdf2(clean, saltBytes, iters = PBKDF2_ITERS) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(`soldapro:${clean}`), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: saltBytes, iterations: iters }, key, 256);
+  return hex(bits);
+}
+
+/** Hashes a code with PBKDF2-HMAC-SHA256 (200,000 iterations + random 16-byte salt). */
 export async function hashCode(code) {
   const clean = normalizeCode(code);
   if (!clean) return '';
-  return hex(await crypto.subtle.digest('SHA-256', enc.encode(`soldapro:${clean}`)));
+  const salt = new Uint8Array(16);
+  crypto.getRandomValues(salt);
+  return `pbkdf2$${hex(salt)}$${await pbkdf2(clean, salt)}`;
+}
+
+/** Verifies a plain code against either a PBKDF2 hash or a legacy SHA-256 hash. */
+export async function verifyCode(code, stored) {
+  const clean = normalizeCode(code);
+  if (!clean || !stored) return false;
+  if (stored.startsWith('pbkdf2$')) {
+    const [, saltHex, expected] = stored.split('$');
+    if (!saltHex || !expected) return false;
+    return (await pbkdf2(clean, fromHex(saltHex))) === expected;
+  }
+  return (await sha256Legacy(clean)) === stored;
 }
 
 /** Generates a readable invite code such as CARLOS-4829. */
@@ -82,22 +109,23 @@ export function evaluateAccess({ session, policy, cachedDays = DEFAULT_OFFLINE_D
 
 /** Validates a typed or invited code against the policy and persists the session on success. */
 export async function loginWithCode(code, policy, now = Date.now()) {
-  const hash = await hashCode(code);
-  if (!hash) return { ok: false, reason: 'empty' };
+  const clean = normalizeCode(code);
+  if (!clean) return { ok: false, reason: 'empty' };
   const live = policy || await fetchPolicy();
   if (!live) return { ok: false, reason: 'offline' };
   if (!live.ownerHash) return { ok: true, role: 'owner' };
 
-  if (hash === live.ownerHash) {
-    setPref('access', { role: 'owner', hash, verifiedAt: now });
+  if (await verifyCode(clean, live.ownerHash)) {
+    setPref('access', { role: 'owner', hash: live.ownerHash, verifiedAt: now });
     setPref('accessDays', Number(live.offlineDays) || DEFAULT_OFFLINE_DAYS);
     return { ok: true, role: 'owner' };
   }
-  const guest = (live.guests || []).find((g) => g.hash === hash);
-  if (guest) {
-    setPref('access', { role: 'guest', hash, name: guest.name, verifiedAt: now });
-    setPref('accessDays', Number(live.offlineDays) || DEFAULT_OFFLINE_DAYS);
-    return { ok: true, role: 'guest', name: guest.name };
+  for (const guest of live.guests || []) {
+    if (await verifyCode(clean, guest.hash)) {
+      setPref('access', { role: 'guest', hash: guest.hash, name: guest.name, verifiedAt: now });
+      setPref('accessDays', Number(live.offlineDays) || DEFAULT_OFFLINE_DAYS);
+      return { ok: true, role: 'guest', name: guest.name };
+    }
   }
   return { ok: false, reason: 'invalid' };
 }

@@ -330,9 +330,12 @@ test('every main process has a PE (4G) overhead preset with parameters', () => {
 });
 
 test('access control: owner never expires offline, guest expires after 30 days or on revocation', async () => {
-  const { hashCode, evaluateAccess, generateInviteCode, inviteUrl } = await import('../js/access.js');
+  const { hashCode, verifyCode, evaluateAccess, generateInviteCode, inviteUrl } = await import('../js/access.js');
   const ownerHash = await hashCode('MEU-DONO-2026');
   const guestHash = await hashCode('CARLOS-1234');
+  assert.ok(ownerHash.startsWith('pbkdf2$'));
+  assert.equal(await verifyCode('meu-dono-2026', ownerHash), true);
+  assert.equal(await verifyCode('ERRADO', ownerHash), false);
   const policy = { version: 1, offlineDays: 30, ownerHash, guests: [{ id: 'g1', name: 'Carlos', hash: guestHash }] };
   const DAY = 24 * 60 * 60 * 1000;
   const t0 = Date.UTC(2026, 0, 1);
@@ -354,4 +357,148 @@ test('access control: owner never expires offline, guest expires after 30 days o
   const code = generateInviteCode('José Silva');
   assert.match(code, /^JOSE-\d{4}$/);
   assert.match(inviteUrl(code, 'https://josesergios.github.io/soldapro/'), /^https:\/\/josesergios\.github\.io\/soldapro\/\?convite=JOSE-\d{4}$/);
+});
+
+test('111-pd has overhead parameters and job summary formats client report', async () => {
+  const p111pd = json('presets_campo').presets.find((p) => p.id === '111-pd');
+  assert.ok(p111pd && p111pd.passes.length >= 2);
+  const { toSummaryText } = await import('../js/views/jobs.js');
+  const txt = toSummaryText(
+    { name: 'Galpão Sul', client: 'ACME', place: 'Setor B', rate: 25, notes: 'OK' },
+    [
+      { date: '2026-12-20', stretch: 'Viga 2', process: '111', position: 'PD', joint: 'FW', lengthM: 2, hours: 1, inspection: 'pending' },
+      { date: '2026-12-19', stretch: 'Viga 1', process: '135', position: 'PE', joint: 'BW', lengthM: 4, hours: 2, inspection: 'ok' },
+    ],
+    '€',
+  );
+  assert.match(txt, /Galpão Sul/);
+  assert.match(txt, /75\.00 €/);
+  assert.match(txt, /12\.5 €\/m/);
+  // Chronological order: Viga 1 (12-19) before Viga 2 (12-20)
+  assert.ok(txt.indexOf('Viga 1') < txt.indexOf('Viga 2'));
+  assert.match(txt, /PE\/4G/);
+  assert.match(txt, /PD\/4F/);
+
+  // Edge case: rate > 0 but 0 metres welded (no NaN / Infinity)
+  const zeroMetres = toSummaryText({ name: 'Reparo', rate: 40 }, [{ date: '2026-12-19', stretch: 'Ponteamento', lengthM: 0, hours: 1.5, inspection: 'ok' }], 'R$');
+  assert.match(zeroMetres, /60\.00 R\$/);
+  assert.doesNotMatch(zeroMetres, /NaN|Infinity/);
+
+  // Edge case: empty logs and no rate
+  const emptyJob = toSummaryText({ name: 'Obra Vazia' }, [], '€');
+  assert.match(emptyJob, /Registos: 0 · Metros: 0 m · Horas: 0 h/);
+  assert.doesNotMatch(emptyJob, /Valor/);
+});
+
+test('PBKDF2 salting, legacy SHA-256 compatibility, loginWithCode and boundary expiry', async () => {
+  const { hashCode, verifyCode, loginWithCode, evaluateAccess } = await import('../js/access.js');
+  // Two hashes of the same code must have different random salts
+  const h1 = await hashCode('SEGREDO-99');
+  const h2 = await hashCode('SEGREDO-99');
+  assert.notEqual(h1, h2);
+  assert.equal(await verifyCode('  segredo-99 ', h1), true);
+  assert.equal(await verifyCode('SEGREDO-99', h2), true);
+  assert.equal(await verifyCode('', h1), false);
+  assert.equal(await verifyCode('SEGREDO-99', 'pbkdf2$bad'), false);
+
+  // Legacy SHA-256 hash backward compatibility
+  const enc = new TextEncoder();
+  const legacyBuf = await crypto.subtle.digest('SHA-256', enc.encode('soldapro:ANTIGO-2026'));
+  const legacyHex = [...new Uint8Array(legacyBuf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  assert.equal(await verifyCode('antigo-2026', legacyHex), true);
+  assert.equal(await verifyCode('outro', legacyHex), false);
+
+  // loginWithCode covers owner (legacy), guest (PBKDF2), invalid, empty, and offline
+  const policy = { version: 1, offlineDays: 30, ownerHash: legacyHex, guests: [{ id: 'g1', name: 'João', hash: h1 }] };
+  assert.equal((await loginWithCode('   ', policy)).reason, 'empty');
+  assert.equal((await loginWithCode('antigo-2026', policy)).role, 'owner');
+  const guestLogin = await loginWithCode('segredo-99', policy);
+  assert.equal(guestLogin.role, 'guest');
+  assert.equal(guestLogin.name, 'João');
+  assert.equal((await loginWithCode('invalido', policy)).reason, 'invalid');
+
+  // Exact 30-day offline boundary
+  const DAY = 24 * 60 * 60 * 1000;
+  const t0 = 1_700_000_000_000;
+  assert.equal(evaluateAccess({ session: { role: 'guest', hash: h1, verifiedAt: t0 }, policy: null, cachedDays: 30, now: t0 + 30 * DAY }).status, 'ok');
+  assert.equal(evaluateAccess({ session: { role: 'guest', hash: h1, verifiedAt: t0 }, policy: null, cachedDays: 30, now: t0 + 30 * DAY + 1 }).reason, 'expired');
+});
+
+test('GitHub API sync encodes UTF-8 guest names and handles auth/conflict errors', async () => {
+  const { readRemoteAccess, writeRemoteAccess } = await import('../js/access.js');
+  let storedPayload = null;
+  const samplePolicy = { version: 1, offlineDays: 30, ownerHash: 'abc', guests: [{ id: 'g1', name: 'João Conceição', hash: 'h1', createdAt: '2026-12-19' }] };
+  const b64 = Buffer.from(JSON.stringify(samplePolicy, null, 2), 'utf8').toString('base64');
+
+  const fakeOk = async (url, opts = {}) => {
+    if (opts.method === 'PUT') {
+      storedPayload = JSON.parse(opts.body);
+      return { status: 200, ok: true, json: async () => ({ content: { sha: 'sha-new' } }) };
+    }
+    return { status: 200, ok: true, json: async () => ({ content: `${b64}\n`, sha: 'sha-old' }) };
+  };
+
+  const read = await readRemoteAccess('ghp_test', fakeOk);
+  assert.equal(read.sha, 'sha-old');
+  assert.equal(read.policy.guests[0].name, 'João Conceição');
+
+  const written = await writeRemoteAccess('ghp_test', read.policy, read.sha, 'Teste UTF-8', fakeOk);
+  assert.equal(written.sha, 'sha-new');
+  assert.equal(storedPayload.sha, 'sha-old');
+  const decoded = JSON.parse(Buffer.from(storedPayload.content, 'base64').toString('utf8'));
+  assert.equal(decoded.guests[0].name, 'João Conceição');
+
+  await assert.rejects(readRemoteAccess('bad', async () => ({ status: 401, ok: false })), /auth/);
+  await assert.rejects(writeRemoteAccess('tok', samplePolicy, 'old', 'msg', async () => ({ status: 409, ok: false })), /conflict/);
+});
+
+test('setOwnerCode writes PBKDF2 hash and preserves guests on temp file', async () => {
+  const { mkdtemp, readFile, writeFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { setOwnerCode } = await import('../tools/configurar-acesso.mjs');
+  const { verifyCode } = await import('../js/access.js');
+
+  const dir = await mkdtemp(join(tmpdir(), 'soldapro-test-'));
+  const file = join(dir, 'access.json');
+  try {
+    await writeFile(file, JSON.stringify({ version: 1, offlineDays: 30, ownerHash: 'old', guests: [{ id: 'g1', name: 'Carlos', hash: 'h1' }] }), 'utf8');
+    await assert.rejects(setOwnerCode('123', file), /4 caracteres/);
+    const updated = await setOwnerCode('FORTE-2026!', file);
+    assert.ok(updated.ownerHash.startsWith('pbkdf2$'));
+    assert.equal(updated.guests.length, 1);
+    const onDisk = JSON.parse(await readFile(file, 'utf8'));
+    assert.equal(await verifyCode('forte-2026!', onDisk.ownerHash), true);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('service worker bypasses access.json cache, CSP allows GitHub & Backblaze, and Open Graph cover is valid', () => {
+  const sw = readFileSync(new URL('sw.js', root), 'utf8');
+  assert.doesNotMatch(sw, /'\.\/access\.json'/);
+  assert.match(sw, /url\.pathname\.endsWith\('\/access\.json'\)/);
+
+  const html = readFileSync(new URL('index.html', root), 'utf8');
+  assert.match(html, /connect-src[^;"]*https:\/\/\*\.backblazeb2\.com/);
+  assert.match(html, /connect-src[^;"]*https:\/\/api\.github\.com/);
+  assert.match(html, /property="og:image"\s+content="https:\/\/josesergios\.github\.io\/soldapro\/og-image\.png"/);
+  assert.match(html, /name="twitter:card"\s+content="summary_large_image"/);
+
+  const og = readFileSync(new URL('og-image.png', root));
+  assert.equal(og.subarray(0, 4).toString('hex'), '89504e47'); // PNG signature
+  assert.ok(og.byteLength > 5_000 && og.byteLength < 300_000, `og-image size out of WhatsApp range: ${og.byteLength}`);
+});
+
+test('every built-in preset has bilingual titles, survives cleanPreset adjustment, and overhead presets are searchable', () => {
+  const presets = json('presets_campo').presets;
+  for (const p of presets) {
+    assert.ok(p.id && p.title?.pt && p.title?.en, `incomplete title in ${p.id}`);
+    const adjusted = cleanPreset({ ...p, base: p.id });
+    assert.equal(adjusted.passes.length, p.passes.length, `passes lost in cleanPreset for ${p.id}`);
+  }
+  const index = buildIndex(db);
+  for (const q of ['PE', '4G', 'PD', '4F', 'sobre-cabeça']) {
+    assert.ok(search(index, q).length > 0, `search missed ${q}`);
+  }
 });

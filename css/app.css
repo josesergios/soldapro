@@ -357,3 +357,11 @@ body[data-locked="1"] main { margin-left: auto; margin-right: auto; max-width: 4
 .guest-row { justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .guest-row:last-child { border-bottom: 0; }
 .guest-row .btn { width: auto; flex: 0 0 auto; }
+@media print {
+  body { background: #fff; color: #111; font-size: 12pt; }
+  header, #nav, #side, .tabs, .btn, details#logform, .no-print, dialog { display: none !important; }
+  main { margin: 0; padding: 0; max-width: none; }
+  .card, .result-card { background: #fff; color: #111; border: 1px solid #ccc; break-inside: avoid; box-shadow: none; }
+  .muted { color: #444; }
+  .badge { border: 1px solid #888; color: #111; background: #f2f2f2; }
+}

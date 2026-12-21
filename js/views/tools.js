@@ -202,8 +202,32 @@ export function backup(el, db, args, rerender) {
       <button type="button" class="btn" id="export">${t('Exportar JSON', 'Export JSON')}</button>
       <label class="field">${t('Importar JSON', 'Import JSON')} <input type="file" id="import" accept="application/json,.json"></label>
       <p id="msg" role="status"></p>
+    </section>
+    <section class="card">
+      <h2>${t('Proteção neste aparelho', 'Device storage protection')}</h2>
+      <p id="persist-status" class="muted">${t('A verificar…', 'Checking…')}</p>
+      <button type="button" class="btn secondary" id="persist-btn" hidden>${t('Pedir proteção ao aparelho', 'Ask device to keep data')}</button>
     </section>`;
   bindCloud(el, rerender);
+  const paintPersist = async () => {
+    const p = $('#persist-status', el);
+    const b = $('#persist-btn', el);
+    if (!p || !navigator.storage?.persisted) {
+      if (p) p.textContent = t('Este navegador gere o armazenamento automaticamente. Use o backup acima para garantir.', 'This browser manages storage automatically. Use the backup above to be safe.');
+      return;
+    }
+    const ok = await navigator.storage.persisted();
+    p.className = ok ? 'ok-line' : 'muted';
+    p.textContent = ok
+      ? `✔ ${t('Armazenamento persistente ativo: o sistema evita apagar os seus dados se faltar espaço.', 'Persistent storage active: the system avoids clearing your data when low on space.')}`
+      : t('O navegador pode limpar dados se o telemóvel ficar sem espaço. Toque abaixo para pedir proteção ou ligue o backup.', 'The browser may clear data if the phone runs out of space. Tap below to request protection or enable backup.');
+    if (b) b.hidden = ok || !navigator.storage.persist;
+  };
+  $('#persist-btn', el)?.addEventListener('click', async () => {
+    await navigator.storage?.persist?.().catch(() => {});
+    paintPersist();
+  });
+  paintPersist();
   $('#export', el).addEventListener('click', async () => {
     const url = URL.createObjectURL(new Blob([await store.exportJson()], { type: 'application/json' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: `soldapro-backup-${new Date().toISOString().slice(0, 10)}.json` });

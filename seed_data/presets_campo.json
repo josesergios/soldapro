@@ -206,9 +206,13 @@
     },
     {
       "id": "111-pd", "process": ["111"], "position": "PD", "joint": "FW", "direction": "LR",
-      "title": { "pt": "Sobre-cabeça", "en": "Overhead" },
-      "technique": { "pt": "Avanço da esquerda para a direita. Sem parâmetros anotados.", "en": "Travel left to right. No parameters noted." },
-      "passes": []
+      "title": { "pt": "Sobre-cabeça (referência)", "en": "Overhead fillet (reference)" },
+      "technique": { "pt": "Avanço da esquerda para a direita. Arco curto, poça pequena e oscilação mínima para não escorrer.", "en": "Travel left to right. Tight arc, small puddle and minimal weave to avoid sag." },
+      "note": { "pt": "Ponto de partida não conferido em bancada — ~10–15% abaixo de PA. Ajuste num retalho e edite com os seus valores.", "en": "Unverified starting point — ~10–15% below PA. Set up on scrap and adjust to your own values." },
+      "passes": [
+        { "name": { "pt": "Raiz / passe estreito", "en": "Root / stringer" }, "diameter": "2,5", "amps": "75~95" },
+        { "name": { "pt": "Enchimento / acabamento", "en": "Fill / cap" }, "diameter": "3,2", "amps": "90~115" }
+      ]
     },
     {
       "id": "111-pe-bw", "process": ["111"], "position": "PE", "joint": "BW", "direction": "LR",

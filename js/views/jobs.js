@@ -31,6 +31,32 @@ export function toCsv(job, logs) {
   return `﻿${[head, ...rows].map((r) => r.map(cell).join(';')).join('\r\n')}\r\n`;
 }
 
+/** Client-ready plain text summary for WhatsApp or email. */
+export function toSummaryText(job, logs, currency = '€') {
+  const s = totals(logs);
+  const lines = [`*SoldaPro — ${job.name}*`];
+  if (job.client) lines.push(`Cliente: ${job.client}`);
+  if (job.place) lines.push(`Local: ${job.place}`);
+  lines.push(`Registos: ${s.count} · Metros: ${round(s.metres, 2)} m · Horas: ${round(s.hours, 2)} h`);
+  if (s.perHour) lines.push(`Rendimento: ${round(s.perHour, 2)} m/h`);
+  if (job.rate > 0) {
+    const totalVal = round(s.hours * job.rate, 2);
+    const perM = s.metres > 0 ? ` (${round(totalVal / s.metres, 2)} ${currency}/m)` : '';
+    lines.push(`Valor (${round(job.rate, 2)} ${currency}/h): ${totalVal.toFixed(2)} ${currency}${perM}`);
+  }
+  lines.push(`Inspeção: ${s.by('ok')} aprovadas · ${s.by('repair')} a reparar · ${s.by('pending')} pendentes`);
+  const ordered = [...logs].sort((a, b) => a.date.localeCompare(b.date));
+  if (ordered.length) {
+    lines.push('', 'Trechos:');
+    for (const l of ordered) {
+      const parts = [l.date, l.stretch, l.process, l.position && `${l.position}${aws(l.position, l.joint) ? `/${aws(l.position, l.joint)}` : ''}`, l.lengthM && `${round(l.lengthM, 2)} m`, l.hours && `${round(l.hours, 2)} h`, INSPECTION[l.inspection][0][0]].filter(Boolean);
+      lines.push(`- ${parts.join(' · ')}`);
+    }
+  }
+  if (job.notes) lines.push('', `Obs.: ${job.notes}`);
+  return lines.join('\n');
+}
+
 function download(name, text) {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
   const a = Object.assign(document.createElement('a'), { href: url, download: name });
@@ -54,7 +80,7 @@ async function listView(el) {
         <small>${esc([j.client, j.place].filter(Boolean).join(' · '))}</small>
         <small>${s.count} ${t('registos', 'entries')} · ${round(s.metres, 1)} m · ${round(s.hours, 1)} h</small></a>`;
     }).join('') : `<p class="muted">${t('Ainda não tem obras. Crie uma para registar soldas, horas e inspeções, e exportar para a fatura.', 'No jobs yet. Create one to log welds, hours and inspections, and export for invoicing.')}</p>`}
-    <p class="muted">${t('Os dados ficam no aparelho. Use o backup em Minhas Notas para guardar uma cópia.', 'Data stays on this device. Use the backup in My Notes to keep a copy.')}</p>`;
+    <p class="muted">${t('Os dados ficam no aparelho. Use o backup em Backup e dados para guardar uma cópia.', 'Data stays on this device. Use Backup and data to keep a copy.')}</p>`;
 }
 
 // ---- Job form ------------------------------------------------------------------------------------
@@ -121,6 +147,8 @@ async function detailView(el, id, logId, rerender) {
   const logs = (await store.all('logs')).filter((l) => l.jobId === id).sort((a, b) => b.date.localeCompare(a.date) || b.updated - a.updated);
   const editing = logId && logs.find((l) => l.id === logId);
   const s = totals(logs);
+  const currency = prefs.cost?.currency || '€';
+  const totalVal = job.rate > 0 ? round(s.hours * job.rate, 2) : 0;
   const running = prefs.timer?.jobId === id ? prefs.timer : null;
   el.innerHTML = `<a class="btn secondary" href="#/jobs">← ${t('Todas as obras', 'All jobs')}</a>
     <section class="card result-card">
@@ -131,14 +159,26 @@ async function detailView(el, id, logId, rerender) {
         <div><dt>${t('Metros soldados', 'Metres welded')}</dt><dd>${round(s.metres, 2)} m</dd></div>
         <div><dt>${t('Horas', 'Hours')}</dt><dd>${round(s.hours, 2)} h</dd></div>
         <div><dt>${t('Rendimento', 'Productivity')}</dt><dd>${s.perHour ? `${round(s.perHour, 2)} m/h` : '—'}</dd></div>
-        ${job.rate > 0 ? `<div><dt>${t('Valor (horas × hora cobrada)', 'Value (hours × rate)')}</dt><dd>${round(s.hours * job.rate, 2)}</dd></div>` : ''}
+        ${job.rate > 0 ? `<div><dt>${t('Valor (horas × hora cobrada)', 'Value (hours × rate)')}</dt><dd>${totalVal.toFixed(2)} ${esc(currency)}${s.metres > 0 ? ` (${round(totalVal / s.metres, 2).toFixed(2)} ${esc(currency)}/m)` : ''}</dd></div>` : ''}
         <div><dt>${t('Inspeção', 'Inspection')}</dt><dd>${s.by('ok')} ✓ · ${s.by('repair')} ✗ · ${s.by('pending')} …</dd></div>
       </dl>
       ${job.notes ? `<p class="pre">${esc(job.notes)}</p>` : ''}
       <div class="row"><a class="btn secondary" href="#/jobs/${esc(job.id)}/edit">${t('Editar', 'Edit')}</a>
         <button type="button" class="btn secondary" id="close">${job.closed ? t('Reabrir', 'Reopen') : t('Encerrar', 'Close')}</button></div>
     </section>
-    <section class="card">
+    <section class="card no-print">
+      <h2>📄 ${t('Relatório e custo', 'Report and cost')}</h2>
+      <p id="job-msg" class="done" role="status" hidden></p>
+      <div class="row">
+        <button type="button" class="btn" id="copy-wa">${t('Copiar resumo (WhatsApp)', 'Copy summary (WhatsApp)')}</button>
+        <button type="button" class="btn secondary" id="print-pdf">${t('Imprimir / PDF', 'Print / PDF')}</button>
+      </div>
+      <div class="row">
+        <button type="button" class="btn secondary" id="to-cost">${t('Calcular custo desta obra', 'Open in Welding Cost')}</button>
+        <button type="button" class="btn secondary" id="csv" ${logs.length ? '' : 'disabled'}>⬇ ${t('Exportar CSV', 'Export CSV')}</button>
+      </div>
+    </section>
+    <section class="card no-print">
       <h2>⏱ ${t('Cronómetro', 'Stopwatch')}</h2>
       ${running ? `<p class="big" id="clock">${clock(Date.now() - running.start)}</p><button type="button" class="btn" id="stop">${t('Parar e registar', 'Stop and log')}</button>`
         : `<button type="button" class="btn" id="start">${t('Iniciar a contar horas', 'Start counting hours')}</button>`}
@@ -147,7 +187,6 @@ async function detailView(el, id, logId, rerender) {
     ${logForm(job, editing, draft.hours > 0)}
     <h2>${t('Registos', 'Entries')}</h2>
     ${logs.length ? logs.map(logCard).join('') : `<p class="muted">${t('Nenhum registo ainda.', 'No entries yet.')}</p>`}
-    <button type="button" class="btn" id="csv" ${logs.length ? '' : 'disabled'}>⬇ ${t('Exportar CSV (Excel)', 'Export CSV (Excel)')}</button>
     <button type="button" class="btn secondary" id="deljob">${t('Apagar a obra e os registos', 'Delete job and entries')}</button>`;
 
   if (running) {
@@ -171,6 +210,29 @@ async function detailView(el, id, logId, rerender) {
     rerender();
   });
   $('#csv', el).addEventListener('click', () => download(`${job.name.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40) || 'obra'}-registos.csv`, toCsv(job, logs)));
+  $('#copy-wa', el).addEventListener('click', async () => {
+    const text = toSummaryText(job, logs, currency);
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+    else {
+      const ta = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    const m = $('#job-msg', el);
+    m.hidden = false;
+    m.textContent = t('✔ Resumo copiado! Pode colar direto no WhatsApp.', '✔ Summary copied! Ready to paste in WhatsApp.');
+  });
+  $('#print-pdf', el).addEventListener('click', () => window.print());
+  $('#to-cost', el).addEventListener('click', () => {
+    const last = logs.find((l) => l.process) || logs[0];
+    const nextCost = { ...prefs.cost };
+    if (s.metres > 0) nextCost.length = round(s.metres, 2);
+    if (job.rate > 0) nextCost.charge = job.rate;
+    if (last?.process && ['111', '135', '136', '138', '141'].includes(last.process)) nextCost.process = last.process;
+    if (last?.joint === 'BW' || last?.joint === 'FW') nextCost.joint = last.joint;
+    setPref('cost', nextCost);
+    location.hash = '#/cost';
+  });
   $('#deljob', el).addEventListener('click', async () => {
     if (!confirm(t('Apagar a obra e todos os registos? Não dá para desfazer.', 'Delete the job and all entries? This cannot be undone.'))) return;
     for (const l of logs) await store.remove('logs', l.id);

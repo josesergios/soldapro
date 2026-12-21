@@ -195,6 +195,7 @@ async function boot() {
   if (decision.status === 'locked') return showLock(decision);
   locked = false;
   delete document.body.dataset.locked;
+  navigator.storage?.persist?.().catch(() => {});
   if (!db) db = await load();
   await render();
 }
